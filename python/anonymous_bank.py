@@ -6,6 +6,10 @@ import numpy as np
 import pandas as pd
 
 URLS={
+    "April":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/AprilTxt.ZIP",
+               "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237847/April.txt_ger.zip"),
+    "October":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/OctoberTxt.ZIP",
+               "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237852/October.txt_ger.zip"),
     "March":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/MarchTxt.ZIP",
                "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237846/March.txt_ger.zip"),
     "June":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/JuneTxt.ZIP",
@@ -51,6 +55,7 @@ def fecha_registro(s,mes=None):
     return candidatos[0]
 
 CAMPOS={
+    "vruentry":("vruentry",),
     "fecha":("date","fecha"),"tipo":("type","tipo","calltype"),
     "resultado":("outcome","resultado"),
     "qstart":("qstart","queuestart","queueentry"),
@@ -60,7 +65,7 @@ CAMPOS={
     "serexit":("serexit","serviceexit","serviceend"),
     "sertime":("sertime","servicetime","serviceduration")
 }
-POS={"fecha":5,"tipo":4,"resultado":12,"qstart":9,"qexit":10,
+POS={"vruentry":6,"fecha":5,"tipo":4,"resultado":12,"qstart":9,"qexit":10,
      "qtime":11,"serstart":13,"serexit":14,"sertime":15}
 def normal(s):return re.sub(r"[^a-z0-9]","",s.lower())
 def columnas(cab):
@@ -123,7 +128,7 @@ def parsear(texto,mes=None):
             s=intervalo(v("serstart"),v("serexit"),v("sertime")) if outcome=="AGENT" else None
             q_declarada=v("qstart") not in ("","NA","N/A","0","00:00:00","000000","0:00:00")
             filas.append(dict(fecha=fecha,resultado=outcome,tipo=v("tipo"),
-                        q_declarada=q_declarada,q_in=q[0] if q else np.nan,q_out=q[1] if q else np.nan,
+                        vru_in=segundos(v("vruentry")),q_declarada=q_declarada,q_in=q[0] if q else np.nan,q_out=q[1] if q else np.nan,
                         s_in=s[0] if s else np.nan,s_out=s[1] if s else np.nan))
         except (ValueError,IndexError,csv.Error):mal+=1
     df=pd.DataFrame(filas)
@@ -148,7 +153,7 @@ def leer_mes(mes):
                 files=[n for n in z.namelist() if n.lower().endswith((".txt",".dat",".csv")) and not n.startswith("__MACOSX/")]
                 assert len(files)==1,files
                 txt=z.read(files[0]).decode("latin-1")
-            esperado={"January":1,"February":2,"March":3,"June":6,"September":9,"December":12}[mes]
+            esperado={"January":1,"February":2,"March":3,"June":6,"September":9,"December":12,"April":4,"October":10}[mes]
             df,meta=parsear(txt,esperado)
             assert df.fecha.dt.year.eq(1999).all() and df.fecha.dt.month.eq(esperado).all()
             meta.update(mes=mes,fuente=u,sha256=hashlib.sha256(raw).hexdigest(),
