@@ -12,6 +12,7 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 02 · Cafetería mínima: conceptualización | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/02_cafeteria_conceptualizacion.ipynb) | ¿Qué puede inferirse de la estructura causal antes de asignar parámetros? |
 | 03 · Mecanismos rivales | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/03_mecanismos_rivales.ipynb) | ¿Qué intervenciones separan hipótesis con la misma historia inicial? |
 | 04 · Selección de pruebas | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/04_seleccion_pruebas.ipynb) | ¿Qué pruebas distinguen rivales con el menor costo garantizado? |
+| 05 · Dinámica continua y eventos discretos | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/05_dinamica_continua_eventos.ipynb) | ¿Cuándo importa la granularidad de los pedidos y las llegadas? |
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
@@ -25,12 +26,13 @@ En el cuaderno 02, los balances permiten 44 patrones base y 229 contrastes insta
 
 En el cuaderno 03, cinco hipótesis (tres formas funcionales) comparten una capacidad inicial de 0.75 pedidos/min. La respuesta a tres refuerzos separa los cinco candidatos en condiciones ideales. Los controles algebraicos y las predicciones analíticas pasaron localmente; las 20 trayectorias se ejecutaron en Colab con OpenModelica 1.28.0 y coincidieron con la referencia analítica, conservando pedidos.
 
-En el cuaderno 04, con error acotado ±0.10, la selección adaptativa explica por 4–8 puntos de investigación, frente a 8 en las tres pruebas básicas fijas; encontrar un refuerzo operativo común cuesta 4. Con ±0.20, no se garantiza explicación única; el instrumento fino permite actuar por 5 puntos, pero no garantiza identificar el refuerzo mínimo. Costos y límites de error didácticos. Las pruebas del planificador pasaron localmente con la tabla previamente comprobada; falta repetir en Colab la extracción directa de predicciones de OpenModelica.
+En el cuaderno 04, con error acotado ±0.10, la selección adaptativa explica por 4–8 puntos de investigación, frente a 8 en las tres pruebas básicas fijas; encontrar un refuerzo operativo común cuesta 4. Con ±0.20, no se garantiza explicación única; el instrumento fino permite actuar por 5 puntos, pero no garantiza identificar el refuerzo mínimo. Costos y límites de error didácticos. Las pruebas del planificador pasaron localmente y la ejecución guardada en Colab reprodujo las veinte configuraciones, extrajo las predicciones de OpenModelica y confirmó todos los resultados.
+
+En el cuaderno 05, las referencias independientes entregan 12 pedidos en los cuatro escenarios. Con llegadas regulares, la espera FIFO es cero con uno o dos baristas; con ráfagas, pasa de 72 a 24 s al reforzar. El fluido divisible predice una mejora equivalente incluso cuando la espera FIFO es cero. El caso conserva el volumen y depende de su distribución temporal y granularidad. Se verificaron las referencias analíticas y de calendario localmente; pendiente ejecutar las diez instancias de OpenModelica en Colab.
 
 ## Siguientes experimentos (propuestos)
 
-1. Dinámica continua y eventos discretos.
-2. Intervenciones, realimentación y seguimiento.
+1. Intervenciones, realimentación y seguimiento.
 
 No se instala OpenModelica en GitHub ni se activa CI de momento.
 
