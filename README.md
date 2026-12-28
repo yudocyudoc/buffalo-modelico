@@ -23,6 +23,9 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 13 · Políticas dependientes del estado | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/13_politicas_dependientes_estado.ipynb) | ¿Cómo se comporta una intervención reactiva frente a un calendario fijo? |
 | 14 · Seguimiento y revisión | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/14_seguimiento_revision.ipynb) | ¿Cuándo completar, extender o retirar una prueba al incorporar observaciones? |
 
+| 15 · Interfaz del investigador | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/15_interfaz_investigador.ipynb) | ¿Cómo consultar un modelo compilado desde un investigador externo? |
+| 16 · Generación de políticas | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/16_generacion_politicas.ipynb) | ¿Cómo generar políticas de retroalimentación y contrastarlas con otros patrones? |
+
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
 ## Resultado inicial
@@ -53,9 +56,13 @@ En el 11 se reutiliza BoundedQueue de IGC byte a byte. En un laboratorio sintét
 
 En el 12 se usa retrospectivamente el agregado real del 10 con partición 210 días de ajuste, 61 de calibración y 116 de examen (último día excluido). FirstOrder logra MAE 3.957 frente a 4.052 de repetir la semana anterior. Para intervalo nominal 90%, FirstOrder cubre 79.3% (ancho medio 13.92) y la regla semanal 95.7% (ancho 19.09); esta serie no constituye validación ciega independiente ni garantía de cobertura futura. Recurrencia y diagnóstico comprobados localmente; la ejecución guardada confirmó los 389 bordes y las dos bandas nativas.
 
-En el 13 se utilizan componentes nativos de histéresis y calendario para contrastar tres políticas ante dos patrones exógenos de carga, preservando 52.8 unidades aceptadas. En la referencia sintética, calendario nominal/desplazado produce área de pendientes 27.06/60.06 con 12 s de refuerzo; la política reactiva 35.46/35.46 con 9.33/9.33 s. No es una política óptima ni un modelo de contratación. Seis corridas nativas pendientes.
+En el 13 se utilizan componentes nativos de histéresis y calendario para contrastar tres políticas ante dos patrones exógenos de carga, preservando 52.8 unidades aceptadas. En la referencia sintética, calendario nominal/desplazado produce área de pendientes 27.06/60.06 con 12 s de refuerzo; la política reactiva 35.46/35.46 con 9.33/9.33 s. No es una política óptima ni un modelo de contratación. La ejecución guardada confirmó las seis políticas y patrones nativos, integrales y conservación.
 
-En el 14 se compone la estructura del 06 mediante Level, Rate_1, FirstOrder e Integrator. Un planificador externo revisa candidatos después de observaciones sintéticas, con retiro preautorizado y extensión sujeta a valor incremental robusto dentro de la biblioteca. Las referencias reproducen retiro día 21 en Nulo, 35 en Rapido y Lento, 14 en Fuera (mecanismo exógeno ausente). Los netos incrementales a 91 días son −2240, +7627.18, +6845.39 y +1265.19 respectivamente; costos didácticos, medición sin costo por diseño. No es un examen ciego ni valida utilidad en negocios. Pendiente comprobar las 16 trayectorias nativas y las revisiones.
+En el 14 se compone la estructura del 06 mediante Level, Rate_1, FirstOrder e Integrator. Un planificador externo revisa candidatos después de observaciones sintéticas, con retiro preautorizado y extensión sujeta a valor incremental robusto dentro de la biblioteca. Las referencias reproducen retiro día 21 en Nulo, 35 en Rapido y Lento, 14 en Fuera (mecanismo exógeno ausente). Los netos incrementales a 91 días son −2240, +7627.18, +6845.39 y +1265.19 respectivamente; costos didácticos, medición sin costo por diseño. No es un examen ciego ni valida utilidad en negocios. La ejecución guardada confirmó las 16 trayectorias nativas y las mismas decisiones de revisión en los cuatro mundos.
+
+En el 15 se expone un contrato JSON local de consulta y predicción sobre el modelo del 13. Las ocho consultas válidas y tres rechazos pasaron con la referencia SciPy. Pendiente el chequeo de exportación de variables, compilación y ejecución nativa en Colab.
+
+En el 16 se generan nueve parametrizaciones de histéresis y se selecciona por peor área de pendientes bajo un presupuesto físico de doce segundos de refuerzo. La referencia local selecciona umbrales 1 y 2 (área peor 27.133 en diseño) y utiliza 10.503 y 11.209 segundos en dos patrones de examen separados del diseño. Las 32 consultas y el control de conservación pasaron con SciPy; verificación nativa pendiente. No es optimización económica ni una prueba ciega independiente.
 
 ## Siguiente etapa
 
