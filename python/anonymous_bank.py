@@ -1,5 +1,6 @@
 """Lectura mínima de Anonymous Bank 1999. No conserva identificadores ni nombres."""
 import hashlib, io, os, re, urllib.request, zipfile
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -11,6 +12,7 @@ URLS={
                 "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237845/February.txt_ger.zip")
 }
 def segundos(x):
+    if re.fullmatch(r"\d{6}",x):x=x[:2]+":"+x[2:4]+":"+x[4:]
     if not re.fullmatch(r"\d{1,2}:\d{2}:\d{2}",x):return None
     h,m,s=map(int,x.split(":"))
     return h*3600+m*60+s if 0<=h<=23 and 0<=m<60 and 0<=s<60 else None
@@ -19,39 +21,114 @@ def intervalo(inicio,fin,duracion):
     a,b=segundos(inicio),segundos(fin)
     if a is None or b is None or a==0:return None
     if b<a:b+=86400
-    try:d=float(duracion)
+    try:d=float(duracion.replace(",","."))
     except ValueError:return None
     # No imputar una espera discrepante; tolerancia de 2 segundos declarada.
-    if abs((b-a)-d)>2 or d<0:return None
+    if not np.isfinite(d) or abs((b-a)-d)>2 or d<0:return None
     return a,b
 
-def parsear(texto):
-    filas=[]; mal=0; encabezados=0
-    for l in texto.splitlines():
-        x=l.split()
-        if not x:continue
-        if x[0].lower().startswith("vru") or x[0].lower()=="line":
-            encabezados+=1;continue
-        if len(x)<17 or not re.fullmatch(r"\d{6}",x[5]):
-            mal+=1;continue
-        outcome=x[12].upper()
-        if outcome not in ("AGENT","HANG","PHANTOM"):
-            mal+=1;continue
-        q=intervalo(x[9],x[10],x[11])
-        s=intervalo(x[13],x[14],x[15]) if outcome=="AGENT" else None
-        filas.append(dict(fecha=x[5],resultado=outcome,tipo=x[4],
-                     q_declarada=segundos(x[9]) not in (None,0),
-                     q_in=q[0] if q else np.nan,q_out=q[1] if q else np.nan,
-                     s_in=s[0] if s else np.nan,s_out=s[1] if s else np.nan))
+@lru_cache(maxsize=4096)
+def fecha_registro(s,mes=None):
+    s=s.strip()
+    candidatos=[]
+    formatos=["%y%m%d","%Y%m%d","%Y-%m-%d","%d.%m.%Y","%d.%m.%y",
+              "%d/%m/%Y","%m/%d/%Y","%d/%m/%y","%m/%d/%y","%Y/%m/%d"]
+    from datetime import datetime
+    for f in formatos:
+        try:d=datetime.strptime(s,f)
+        except ValueError:continue
+        if d.year==1999 and (mes is None or d.month==mes) and d not in candidatos:
+            candidatos.append(d)
+    if len(candidatos)!=1:raise ValueError("Fecha no reconocida o ambigua")
+    return candidatos[0]
+
+CAMPOS={
+    "fecha":("date","fecha"),"tipo":("type","tipo","calltype"),
+    "resultado":("outcome","resultado"),
+    "qstart":("qstart","queuestart","queueentry"),
+    "qexit":("qexit","queueexit","queueend"),
+    "qtime":("qtime","queuetime","queueduration"),
+    "serstart":("serstart","servicestart","serviceentry"),
+    "serexit":("serexit","serviceexit","serviceend"),
+    "sertime":("sertime","servicetime","serviceduration")
+}
+POS={"fecha":5,"tipo":4,"resultado":12,"qstart":9,"qexit":10,
+     "qtime":11,"serstart":13,"serexit":14,"sertime":15}
+def normal(s):return re.sub(r"[^a-z0-9]","",s.lower())
+def columnas(cab):
+    nombres=[normal(x) for x in cab]
+    mapa={}
+    for k,alias in CAMPOS.items():
+        indices=[i for i,n in enumerate(nombres) if n in alias]
+        if len(indices)!=1:return None
+        mapa[k]=indices[0]
+    return mapa
+
+def parsear(texto,mes=None):
+    import csv,shlex
+    lineas=[l for l in texto.lstrip("\ufeff").splitlines() if l.strip()]
+    if not lineas:raise ValueError("Archivo vacío")
+    # Berna puede exportar una tabla R: encabezados con comillas, delimitadores
+    # explícitos, nombres con puntos y columna adicional día de semana/índice.
+    def separar(l,modo):
+        if modo=="espacios":return shlex.split(l,comments=False,posix=True)
+        return next(csv.reader([l],delimiter=modo,skipinitialspace=True))
+    elegido=None
+    for modo in ["\t",";",",","espacios"]:
+        if len(modo)!=1 and modo!="espacios":continue
+        try:cab=separar(lineas[0],modo)
+        except (ValueError,csv.Error):continue
+        mapa=columnas(cab)
+        if mapa is not None:
+            elegido=(modo,cab,mapa,True);break
+    if elegido is None:
+        # Original sin encabezado: solo aceptar posiciones documentadas y
+        # comprobar fecha y resultado en la primera fila.
+        for modo in ["\t",";",",","espacios"]:
+            try:
+                x=separar(lineas[0],modo)
+                if len(x)<17:continue
+                fecha_registro(x[5],mes)
+                if x[12].strip().upper() not in ("AGENT","HANG","PHANTOM"):continue
+                elegido=(modo,[],POS,False);break
+            except (ValueError,csv.Error,IndexError):continue
+    if elegido is None:
+        # Solo metadatos seguros: no incluir filas de llamadas ni identificadores.
+        raise ValueError("Encabezado/formato no reconocido. Longitud primera línea: "
+                         +str(len(lineas[0]))+"; campos por tabulador/coma/espacio: "
+                         +str([len(lineas[0].split(sep)) for sep in ["\t",",",None]]))
+    modo,cab,mapa,encabezado=elegido
+    filas=[];mal=0
+    for l in lineas[int(encabezado):]:
+        try:
+            x=separar(l,modo)
+            # read.table/write.table de R: nombres de fila adicionales sin título.
+            offset=0
+            if encabezado:
+                if len(x)==len(cab)+1 and re.fullmatch(r"\d+",x[0].strip()):offset=1
+                elif len(x)!=len(cab):raise ValueError("Número de columnas")
+            def v(k):return x[mapa[k]+offset].strip().strip('"')
+            fecha=fecha_registro(v("fecha"),mes)
+            outcome=v("resultado").upper()
+            if outcome not in ("AGENT","HANG","PHANTOM"):raise ValueError("Resultado")
+            q=intervalo(v("qstart"),v("qexit"),v("qtime"))
+            s=intervalo(v("serstart"),v("serexit"),v("sertime")) if outcome=="AGENT" else None
+            q_declarada=v("qstart") not in ("","NA","N/A","0","00:00:00","000000","0:00:00")
+            filas.append(dict(fecha=fecha,resultado=outcome,tipo=v("tipo"),
+                        q_declarada=q_declarada,q_in=q[0] if q else np.nan,q_out=q[1] if q else np.nan,
+                        s_in=s[0] if s else np.nan,s_out=s[1] if s else np.nan))
+        except (ValueError,IndexError,csv.Error):mal+=1
     df=pd.DataFrame(filas)
-    if df.empty:raise ValueError("No se pudo leer el esquema original de 17 columnas")
-    assert mal<=max(2,len(df)*.001),(mal,len(df),"Revisar formato, no continuar silenciosamente")
-    df["fecha"]=pd.to_datetime(df.fecha,format="%y%m%d",errors="raise")
-    return df,dict(registros=len(df),lineas_invalidas=mal,encabezados=encabezados)
+    if df.empty:raise ValueError("Columnas reconocidas, pero no se encontró una fila válida")
+    if mal>max(2,len(df)*.001):
+        raise ValueError(f"Filas rechazadas: {mal} de {mal+len(df)}; revisar formato")
+    df["fecha"]=pd.to_datetime(df.fecha,errors="raise")
+    return df,dict(registros=len(df),lineas_invalidas=mal,encabezados=int(encabezado),
+                   formato=repr(modo),columnas_identificadas=list(mapa))
 
 def leer_mes(mes):
     local=os.environ.get("BUFFALO_"+mes.upper()+"_ZIP")
-    opciones=[local] if local else URLS[mes]
+    opciones=[local] if local else tuple(reversed(URLS[mes]))
     errores=[]
     for u in opciones:
         try:
@@ -63,8 +140,8 @@ def leer_mes(mes):
                 files=[n for n in z.namelist() if n.lower().endswith((".txt",".dat",".csv")) and not n.startswith("__MACOSX/")]
                 assert len(files)==1,files
                 txt=z.read(files[0]).decode("latin-1")
-            df,meta=parsear(txt)
             esperado={"January":1,"February":2}[mes]
+            df,meta=parsear(txt,esperado)
             assert df.fecha.dt.year.eq(1999).all() and df.fecha.dt.month.eq(esperado).all()
             meta.update(mes=mes,fuente=u,sha256=hashlib.sha256(raw).hexdigest(),
                         phantom=int(df.resultado.eq("PHANTOM").sum()),
