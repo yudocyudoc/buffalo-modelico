@@ -9,22 +9,24 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | Cuaderno | Ejecutar | Pregunta |
 |---|---|---|
 | 01 · Razonamiento cualitativo | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/01_razonamiento_cualitativo.ipynb) | ¿Qué estados se pueden descartar sin cuantificar parámetros? |
+| 02 · Cafetería mínima: conceptualización | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/02_cafeteria_conceptualizacion.ipynb) | ¿Qué puede inferirse de la estructura causal antes de asignar parámetros? |
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
 ## Resultado inicial
 
-En las ecuaciones 7–9 del artículo de Klenk et al. (2014), 243 combinaciones de signos se reducen a 87 mediante restricciones locales y a 59 al añadir una relación algebraicamente redundante. HiGHS confirma los mismos 59 patrones mediante factibilidad conjunta. Las aserciones algebraicas se verificaron localmente; falta ejecutar en Colab la sección del compilador.
+En las ecuaciones 7–9 del artículo de Klenk et al. (2014), 243 combinaciones de signos se reducen a 87 mediante restricciones locales y a 59 al añadir una relación algebraicamente redundante. HiGHS confirma los mismos 59 patrones mediante factibilidad conjunta. Las aserciones algebraicas se verificaron localmente; la ejecución guardada en Colab confirmó también el aplanamiento y la factibilidad con OpenModelica 1.28.0.
 
 No se reproduce el razonador completo del artículo, no se generan trayectorias y no se descubre estructura causal automáticamente.
 
+En el cuaderno 02, los balances permiten 44 patrones base y 229 contrastes instantáneos factibles. Las pruebas de intervención y las cinco alternativas para un mayor crecimiento de pedidos pendientes pasaron localmente, así como la generación de diagramas y la equivalencia algebraica del código Modelica. La comprobación con el compilador queda pendiente en Colab.
+
 ## Siguientes experimentos (propuestos)
 
-1. Cafetería mínima: estructura cualitativa, balances y causalidad.
-2. Estructuras alternativas y mecanismos reutilizables.
-3. Mediciones que distinguen mecanismos.
-4. Dinámica continua y eventos discretos.
-5. Intervenciones, realimentación y seguimiento.
+1. Estructuras alternativas y mecanismos reutilizables.
+2. Mediciones que distinguen mecanismos.
+3. Dinámica continua y eventos discretos.
+4. Intervenciones, realimentación y seguimiento.
 
 No se instala OpenModelica en GitHub ni se activa CI de momento.
 
