@@ -14,9 +14,10 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 04 · Selección de pruebas | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/04_seleccion_pruebas.ipynb) | ¿Qué pruebas distinguen rivales con el menor costo garantizado? |
 | 05 · Dinámica continua y eventos discretos | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/05_dinamica_continua_eventos.ipynb) | ¿Cuándo importa la granularidad de los pedidos y las llegadas? |
 | 06 · Retroalimentación y seguimiento | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/06_retroalimentacion_seguimiento.ipynb) | ¿Cómo separar mejora operativa, respuesta lenta, arrastre y decisión de sostener? |
-
 | 07 · Bibliotecas nativas y bucles | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/07_bibliotecas_nativas_bucles.ipynb) | ¿Cómo componer niveles, tasas y retroalimentaciones sin reescribir el integrador? |
 | 08 · Reutilización de moléculas y datos | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/08_reuso_moleculas_datos.ipynb) | ¿Qué recuperamos de IGC y cómo se inyecta una observación externa? |
+| 09 · Interacción y dominancia de bucles | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/09_interaccion_dominancia_bucles.ipynb) | ¿Por qué aparece crecimiento en S y cómo cambia al ampliar una restricción? |
+| 10 · Datos observados y predicción | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/10_datos_observados_prediccion.ipynb) | ¿Una memoria dinámica mejora el pronóstico de registros y qué no identifica? |
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
@@ -34,11 +35,15 @@ En el cuaderno 04, con error acotado ±0.10, la selección adaptativa explica po
 
 En el cuaderno 05, las referencias independientes entregan 12 pedidos en los cuatro escenarios. Con llegadas regulares, la espera FIFO es cero con uno o dos baristas; con ráfagas, pasa de 72 a 24 s al reforzar. El fluido divisible predice una mejora equivalente incluso cuando la espera FIFO es cero. El caso conserva el volumen y depende de su distribución temporal y granularidad. Se verificaron las referencias analíticas y de calendario localmente; la corrida guardada en Colab confirmó las 10 instancias nativas, con 12 comparaciones y las comprobaciones de FIFO, conservación y áreas.
 
-En el cuaderno 06, una prueba de 14 días en el mundo de respuesta lenta pierde $1,304.60 durante el refuerzo, recupera $4,310.51 después de retirarlo y termina con $3,005.91 incrementales a 91 días. En el mundo nulo, el neto es −$2,240. Las cifras son construidas para ilustrar demoras y no se validan en negocios reales. Las 12 referencias SciPy pasaron localmente; falta comprobar las simulaciones nativas en Colab.
+En el cuaderno 06, una prueba de 14 días en el mundo de respuesta lenta pierde $1,304.60 durante el refuerzo, recupera $4,310.51 después de retirarlo y termina con $3,005.91 incrementales a 91 días. En el mundo nulo, el neto es −$2,240. Las cifras son construidas para ilustrar demoras y no se validan en negocios reales. Las 12 referencias SciPy pasaron localmente; la ejecución guardada confirmó 12/12 trayectorias nativas y el balance contable en OpenModelica 1.28.0.
 
-En el cuaderno 07 se compone un stock con tasas de la biblioteca SystemDynamics 2.1.2 y bloques de MSL 4.0.0. Cuatro parametrizaciones ilustran R1 reforzador, B1 compensador y ambos bucles. Las referencias analíticas y sus aserciones pasaron localmente; verificación nativa pendiente.
+En el cuaderno 07 se compone un stock con tasas de la biblioteca SystemDynamics 2.1.2 y bloques de MSL 4.0.0. Cuatro parametrizaciones ilustran R1 reforzador, B1 compensador y ambos bucles. Las referencias analíticas y sus aserciones pasaron localmente; la ejecución guardada confirmó 4/4 trayectorias nativas, altas, bajas y no negatividad.
 
-En el 08 se verificaron por Git blob SHA los dos paquetes originales de IGC/Short E1 (cuatro moléculas ya en Modelica). Las tres referencias numéricas comprueban conservación e independencia de un filtro informacional. Se incorpora un extracto de diez compras del 1 de marzo de 2024 de la serie publicada CoffeeSales (máquina expendedora, procedencia declarada por el autor). La entrada horaria y el total del extracto están comprobados localmente; falta verificar las cuatro simulaciones nativas y los 25 bordes horarios. No hay identificación de colas ni calibración a datos reales.
+En el 08 se verificaron por Git blob SHA los dos paquetes originales de IGC/Short E1 (cuatro moléculas ya en Modelica). Las tres referencias numéricas comprueban conservación e independencia de un filtro informacional. Se incorpora un extracto de diez compras del 1 de marzo de 2024 de la serie publicada CoffeeSales (máquina expendedora, procedencia declarada por el autor). La ejecución guardada confirmó tres composiciones nativas y el operador de registros en los 25 bordes horarios, incluidas las 10 compras del extracto. No hay identificación de colas ni calibración a datos reales.
+
+En el 09 se construye crecimiento logístico con SystemDynamics y MSL, sin derivadas escritas en el modelo de dominio. R1 y la suma de rutas B1+B2 cambian su contribución marginal dominante en N=K/2 mientras K permanece fija. Una ampliación exógena de K permite observar una segunda transición. Referencias analíticas comprobadas localmente; tres instancias nativas pendientes. No es inferencia de dominancia general ni un modelo calibrado de cafetería.
+
+En el 10 se recupera una copia distinta y más extensa de CoffeeSales: 3,636 filas, 388 días calendario (7 sin filas). Para 116 días de examen posterior, MAE de la media por día de semana = 4.573, repetición semanal = 4.052, memoria FirstOrder = 3.934 registros/día (alpha=0.15, elegido solo en ajuste). Recurrencia y contraste verificados localmente. Pendiente comprobar 389 estados nativos en bordes diarios y operadores de observación. Una pequeña ventaja predictiva no identifica demanda, abandono ni causalidad. El primer día tiene 11 registros en esta copia, frente a 10 del extracto 08; no se fusionan fuentes.
 
 ## Siguiente etapa
 
@@ -56,3 +61,5 @@ Por ahora no se activa CI; la instalación y la ejecución nativa siguen en Cola
 
 - [Moléculas originales de IGC](https://github.com/yudocyudoc/IGC/tree/main/src/modelica) y [SystemDynamics 2.1.2](https://build.openmodelica.org/Documentation/SystemDynamics.html).
 - Isaienkov, Y. [Coffee Sales](https://www.kaggle.com/datasets/ihelon/coffee-sales); [copia pública](https://huggingface.co/datasets/tablegpt/CoffeeSales).
+
+- [Copia de CoffeeSales usada en 10](https://github.com/rwahito/Coffee-Shop-Sales-2024-2025/blob/main/Coffee%20Sales.csv), blob Git `5bd821d8605dce481bf54c5f5595225b5779b863` (agregado diario incluido en el cuaderno).
