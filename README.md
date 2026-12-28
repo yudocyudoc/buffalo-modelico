@@ -11,6 +11,7 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 01 · Razonamiento cualitativo | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/01_razonamiento_cualitativo.ipynb) | ¿Qué estados se pueden descartar sin cuantificar parámetros? |
 | 02 · Cafetería mínima: conceptualización | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/02_cafeteria_conceptualizacion.ipynb) | ¿Qué puede inferirse de la estructura causal antes de asignar parámetros? |
 | 03 · Mecanismos rivales | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/03_mecanismos_rivales.ipynb) | ¿Qué intervenciones separan hipótesis con la misma historia inicial? |
+| 04 · Selección de pruebas | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/04_seleccion_pruebas.ipynb) | ¿Qué pruebas distinguen rivales con el menor costo garantizado? |
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
@@ -22,13 +23,14 @@ No se reproduce el razonador completo del artículo, no se generan trayectorias 
 
 En el cuaderno 02, los balances permiten 44 patrones base y 229 contrastes instantáneos factibles. Las pruebas de intervención y las cinco alternativas para un mayor crecimiento de pedidos pendientes pasaron localmente, así como la generación de diagramas y la equivalencia algebraica del código Modelica. La ejecución guardada en Colab verificó la equivalencia del modelo aplanado en OpenModelica 1.28.0.
 
-En el cuaderno 03, cinco hipótesis (tres formas funcionales) comparten una capacidad inicial de 0.75 pedidos/min. La respuesta a tres refuerzos separa los cinco candidatos en condiciones ideales. Los controles algebraicos y las predicciones analíticas pasaron localmente; pendiente ejecutar en Colab las veinte trayectorias Modelica del banco.
+En el cuaderno 03, cinco hipótesis (tres formas funcionales) comparten una capacidad inicial de 0.75 pedidos/min. La respuesta a tres refuerzos separa los cinco candidatos en condiciones ideales. Los controles algebraicos y las predicciones analíticas pasaron localmente; las 20 trayectorias se ejecutaron en Colab con OpenModelica 1.28.0 y coincidieron con la referencia analítica, conservando pedidos.
+
+En el cuaderno 04, con error acotado ±0.10, la selección adaptativa explica por 4–8 puntos de investigación, frente a 8 en las tres pruebas básicas fijas; encontrar un refuerzo operativo común cuesta 4. Con ±0.20, no se garantiza explicación única; el instrumento fino permite actuar por 5 puntos, pero no garantiza identificar el refuerzo mínimo. Costos y límites de error didácticos. Las pruebas del planificador pasaron localmente con la tabla previamente comprobada; falta repetir en Colab la extracción directa de predicciones de OpenModelica.
 
 ## Siguientes experimentos (propuestos)
 
-1. Mediciones que distinguen mecanismos.
-2. Dinámica continua y eventos discretos.
-3. Intervenciones, realimentación y seguimiento.
+1. Dinámica continua y eventos discretos.
+2. Intervenciones, realimentación y seguimiento.
 
 No se instala OpenModelica en GitHub ni se activa CI de momento.
 
