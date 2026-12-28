@@ -131,7 +131,8 @@ package BancoNativo
     assert(lineas[1]==encabezado,"Encabezado distinto del formato Berna fijado");
     filas:=size(lineas,1)-1;
     assert(filas==esperadas,"Cantidad de filas distinta de referencia");
-    r:=fill(Registro(0,0,-1,-1,-1,-1,0,0),esperadas);
+    // Cada elemento de r se asigna una vez en el bucle inferior.
+    // Evitar fill(record, n): OMC 1.28 genera un helper C inexistente.
     qInvalidos:=0;
     sInvalidos:=0;
     agentes:=0;
