@@ -10,6 +10,7 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 |---|---|---|
 | 01 · Razonamiento cualitativo | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/01_razonamiento_cualitativo.ipynb) | ¿Qué estados se pueden descartar sin cuantificar parámetros? |
 | 02 · Cafetería mínima: conceptualización | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/02_cafeteria_conceptualizacion.ipynb) | ¿Qué puede inferirse de la estructura causal antes de asignar parámetros? |
+| 03 · Mecanismos rivales | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/03_mecanismos_rivales.ipynb) | ¿Qué intervenciones separan hipótesis con la misma historia inicial? |
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
@@ -19,18 +20,21 @@ En las ecuaciones 7–9 del artículo de Klenk et al. (2014), 243 combinaciones 
 
 No se reproduce el razonador completo del artículo, no se generan trayectorias y no se descubre estructura causal automáticamente.
 
-En el cuaderno 02, los balances permiten 44 patrones base y 229 contrastes instantáneos factibles. Las pruebas de intervención y las cinco alternativas para un mayor crecimiento de pedidos pendientes pasaron localmente, así como la generación de diagramas y la equivalencia algebraica del código Modelica. La comprobación con el compilador queda pendiente en Colab.
+En el cuaderno 02, los balances permiten 44 patrones base y 229 contrastes instantáneos factibles. Las pruebas de intervención y las cinco alternativas para un mayor crecimiento de pedidos pendientes pasaron localmente, así como la generación de diagramas y la equivalencia algebraica del código Modelica. La ejecución guardada en Colab verificó la equivalencia del modelo aplanado en OpenModelica 1.28.0.
+
+En el cuaderno 03, cinco hipótesis (tres formas funcionales) comparten una capacidad inicial de 0.75 pedidos/min. La respuesta a tres refuerzos separa los cinco candidatos en condiciones ideales. Los controles algebraicos y las predicciones analíticas pasaron localmente; pendiente ejecutar en Colab las veinte trayectorias Modelica del banco.
 
 ## Siguientes experimentos (propuestos)
 
-1. Estructuras alternativas y mecanismos reutilizables.
-2. Mediciones que distinguen mecanismos.
-3. Dinámica continua y eventos discretos.
-4. Intervenciones, realimentación y seguimiento.
+1. Mediciones que distinguen mecanismos.
+2. Dinámica continua y eventos discretos.
+3. Intervenciones, realimentación y seguimiento.
 
 No se instala OpenModelica en GitHub ni se activa CI de momento.
 
 ## Referencias
+
+- Schaffernicht, M. (2009). [Indagación de situaciones dinámicas mediante la dinámica de sistemas. Tomo I: Fundamentos](https://drive.google.com/file/d/1hPBUHrgI5vc1JqYC446y9ZEZNDYq0v4t/view). Editorial Universidad de Talca.
 
 - [Qualitative Reasoning with Modelica Models](https://doi.org/10.1609/AAAI.V28I1.8876), Klenk, de Kleer, Bobrow y Janssen (2014).
 - [Making Modelica Applicable for Formal Methods](https://doi.org/10.3384/ecp14096205), Klenk et al. (2014).
