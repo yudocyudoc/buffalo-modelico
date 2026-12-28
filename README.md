@@ -15,6 +15,9 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 05 · Dinámica continua y eventos discretos | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/05_dinamica_continua_eventos.ipynb) | ¿Cuándo importa la granularidad de los pedidos y las llegadas? |
 | 06 · Retroalimentación y seguimiento | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/06_retroalimentacion_seguimiento.ipynb) | ¿Cómo separar mejora operativa, respuesta lenta, arrastre y decisión de sostener? |
 
+| 07 · Bibliotecas nativas y bucles | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/07_bibliotecas_nativas_bucles.ipynb) | ¿Cómo componer niveles, tasas y retroalimentaciones sin reescribir el integrador? |
+| 08 · Reutilización de moléculas y datos | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/08_reuso_moleculas_datos.ipynb) | ¿Qué recuperamos de IGC y cómo se inyecta una observación externa? |
+
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
 ## Resultado inicial
@@ -33,11 +36,15 @@ En el cuaderno 05, las referencias independientes entregan 12 pedidos en los cua
 
 En el cuaderno 06, una prueba de 14 días en el mundo de respuesta lenta pierde $1,304.60 durante el refuerzo, recupera $4,310.51 después de retirarlo y termina con $3,005.91 incrementales a 91 días. En el mundo nulo, el neto es −$2,240. Las cifras son construidas para ilustrar demoras y no se validan en negocios reales. Las 12 referencias SciPy pasaron localmente; falta comprobar las simulaciones nativas en Colab.
 
-## Siguiente etapa (propuesta)
+En el cuaderno 07 se compone un stock con tasas de la biblioteca SystemDynamics 2.1.2 y bloques de MSL 4.0.0. Cuatro parametrizaciones ilustran R1 reforzador, B1 compensador y ambos bucles. Las referencias analíticas y sus aserciones pasaron localmente; verificación nativa pendiente.
 
-Cerrar la primera serie tras comprobar el 06; revisar capacidades y límites, extraer modelos útiles en paquetes Modelica y establecer ejecución reproducible en GitHub antes de ampliar arquitectura o integrar con Buffalo-Lab.
+En el 08 se verificaron por Git blob SHA los dos paquetes originales de IGC/Short E1 (cuatro moléculas ya en Modelica). Las tres referencias numéricas comprueban conservación e independencia de un filtro informacional. Se incorpora un extracto de diez compras del 1 de marzo de 2024 de la serie publicada CoffeeSales (máquina expendedora, procedencia declarada por el autor). La entrada horaria y el total del extracto están comprobados localmente; falta verificar las cuatro simulaciones nativas y los 25 bordes horarios. No hay identificación de colas ni calibración a datos reales.
 
-Por ahora no se instala OpenModelica en GitHub ni se activa CI; es la siguiente etapa tras verificar los seis cuadernos.
+## Siguiente etapa
+
+Continuar en tandas de dos cuadernos y aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
+
+Por ahora no se activa CI; la instalación y la ejecución nativa siguen en Colab. Después de verificar los nuevos ejercicios convendrá extraer los paquetes y automatizar pruebas.
 
 ## Referencias
 
@@ -46,3 +53,6 @@ Por ahora no se instala OpenModelica en GitHub ni se activa CI; es la siguiente 
 - [Qualitative Reasoning with Modelica Models](https://doi.org/10.1609/AAAI.V28I1.8876), Klenk, de Kleer, Bobrow y Janssen (2014).
 - [Making Modelica Applicable for Formal Methods](https://doi.org/10.3384/ecp14096205), Klenk et al. (2014).
 - [Laboratorio matemático de Buffalo](https://github.com/yudocyudoc/mathematical-foundations/tree/experimentos/buffalo-math-colab/buffalo-colab).
+
+- [Moléculas originales de IGC](https://github.com/yudocyudoc/IGC/tree/main/src/modelica) y [SystemDynamics 2.1.2](https://build.openmodelica.org/Documentation/SystemDynamics.html).
+- Isaienkov, Y. [Coffee Sales](https://www.kaggle.com/datasets/ihelon/coffee-sales); [copia pública](https://huggingface.co/datasets/tablegpt/CoffeeSales).
