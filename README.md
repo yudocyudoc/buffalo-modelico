@@ -1,0 +1,35 @@
+# Buffalo-Modelico
+
+Laboratorio independiente de investigación con Modelica y OpenModelica. Exploramos primero en Google Colab; después trasladaremos las pruebas útiles a un entorno reproducible en GitHub.
+
+No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar herramientas científicas existentes y comprobar sus posibilidades y límites con experimentos mínimos.
+
+## Cuadernos
+
+| Cuaderno | Ejecutar | Pregunta |
+|---|---|---|
+| 01 · Razonamiento cualitativo | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/01_razonamiento_cualitativo.ipynb) | ¿Qué estados se pueden descartar sin cuantificar parámetros? |
+
+Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
+
+## Resultado inicial
+
+En las ecuaciones 7–9 del artículo de Klenk et al. (2014), 243 combinaciones de signos se reducen a 87 mediante restricciones locales y a 59 al añadir una relación algebraicamente redundante. HiGHS confirma los mismos 59 patrones mediante factibilidad conjunta. Las aserciones algebraicas se verificaron localmente; falta ejecutar en Colab la sección del compilador.
+
+No se reproduce el razonador completo del artículo, no se generan trayectorias y no se descubre estructura causal automáticamente.
+
+## Siguientes experimentos (propuestos)
+
+1. Cafetería mínima: estructura cualitativa, balances y causalidad.
+2. Estructuras alternativas y mecanismos reutilizables.
+3. Mediciones que distinguen mecanismos.
+4. Dinámica continua y eventos discretos.
+5. Intervenciones, realimentación y seguimiento.
+
+No se instala OpenModelica en GitHub ni se activa CI de momento.
+
+## Referencias
+
+- [Qualitative Reasoning with Modelica Models](https://doi.org/10.1609/AAAI.V28I1.8876), Klenk, de Kleer, Bobrow y Janssen (2014).
+- [Making Modelica Applicable for Formal Methods](https://doi.org/10.3384/ecp14096205), Klenk et al. (2014).
+- [Laboratorio matemático de Buffalo](https://github.com/yudocyudoc/mathematical-foundations/tree/experimentos/buffalo-math-colab/buffalo-colab).
