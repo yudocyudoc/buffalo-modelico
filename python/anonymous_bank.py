@@ -6,6 +6,14 @@ import numpy as np
 import pandas as pd
 
 URLS={
+    "March":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/MarchTxt.ZIP",
+               "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237846/March.txt_ger.zip"),
+    "June":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/JuneTxt.ZIP",
+               "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237848/June.txt_ger.zip"),
+    "September":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/SeptemberTxt.ZIP",
+               "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237851/September.txt_ger.zip"),
+    "December":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/DecemberTxt.ZIP",
+               "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237854/December.txt_ger.zip"),
     "January":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/JanuaryTxt.ZIP",
                "https://www.math-stat.unibe.ch/unibe/portal/fak_naturwis/a_dept_math/a_dept_ms/content/e237483/e237655/e237803/e237840/e237842/files237844/January.txt_ger.zip"),
     "February":("https://serveng.technion.ac.il/files/Homeworks/callcenterdata/FebruaryTxt.ZIP",
@@ -140,7 +148,7 @@ def leer_mes(mes):
                 files=[n for n in z.namelist() if n.lower().endswith((".txt",".dat",".csv")) and not n.startswith("__MACOSX/")]
                 assert len(files)==1,files
                 txt=z.read(files[0]).decode("latin-1")
-            esperado={"January":1,"February":2}[mes]
+            esperado={"January":1,"February":2,"March":3,"June":6,"September":9,"December":12}[mes]
             df,meta=parsear(txt,esperado)
             assert df.fecha.dt.year.eq(1999).all() and df.fecha.dt.month.eq(esperado).all()
             meta.update(mes=mes,fuente=u,sha256=hashlib.sha256(raw).hexdigest(),
