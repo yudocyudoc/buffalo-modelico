@@ -26,6 +26,9 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 15 · Interfaz del investigador | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/15_interfaz_investigador.ipynb) | ¿Cómo consultar un modelo compilado desde un investigador externo? |
 | 16 · Generación de políticas | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/16_generacion_politicas.ipynb) | ¿Cómo generar políticas de retroalimentación y contrastarlas con otros patrones? |
 
+| 17 · Biblioteca compartida | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/17_biblioteca_compartida.ipynb) | ¿Se pueden importar los modelos sin copiar sus ecuaciones? |
+| 18 · Ciclo integrado | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/18_ciclo_integrado_investigacion.ipynb) | ¿Puede la evidencia dirigir la elección de observaciones y la revisión de una intervención? |
+
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
 ## Resultado inicial
@@ -60,13 +63,17 @@ En el 13 se utilizan componentes nativos de histéresis y calendario para contra
 
 En el 14 se compone la estructura del 06 mediante Level, Rate_1, FirstOrder e Integrator. Un planificador externo revisa candidatos después de observaciones sintéticas, con retiro preautorizado y extensión sujeta a valor incremental robusto dentro de la biblioteca. Las referencias reproducen retiro día 21 en Nulo, 35 en Rapido y Lento, 14 en Fuera (mecanismo exógeno ausente). Los netos incrementales a 91 días son −2240, +7627.18, +6845.39 y +1265.19 respectivamente; costos didácticos, medición sin costo por diseño. No es un examen ciego ni valida utilidad en negocios. La ejecución guardada confirmó las 16 trayectorias nativas y las mismas decisiones de revisión en los cuatro mundos.
 
-En el 15 se expone un contrato JSON local de consulta y predicción sobre el modelo del 13. Las ocho consultas válidas y tres rechazos pasaron con la referencia SciPy. Pendiente el chequeo de exportación de variables, compilación y ejecución nativa en Colab.
+En el 15 se expone un contrato JSON local de consulta y predicción sobre el modelo del 13. La ejecución guardada en Colab (OMC 1.28.0) confirmó las ocho consultas nativas, tres rechazos, exportación de variables y dos compilaciones (8.10 y 5.67 s en esa sesión).
 
-En el 16 se generan nueve parametrizaciones de histéresis y se selecciona por peor área de pendientes bajo un presupuesto físico de doce segundos de refuerzo. La referencia local selecciona umbrales 1 y 2 (área peor 27.133 en diseño) y utiliza 10.503 y 11.209 segundos en dos patrones de examen separados del diseño. Las 32 consultas y el control de conservación pasaron con SciPy; verificación nativa pendiente. No es optimización económica ni una prueba ciega independiente.
+En el 16 se generan nueve parametrizaciones de histéresis y se selecciona por peor área de pendientes bajo un presupuesto físico de doce segundos de refuerzo. La referencia local selecciona umbrales 1 y 2 (área peor 27.133 en diseño) y utiliza 10.503 y 11.209 segundos en dos patrones de examen separados del diseño. La ejecución guardada confirmó las 32 consultas nativas, la misma política y el mismo cumplimiento en los dos patrones de examen. No es optimización económica ni una prueba ciega independiente.
+
+En el 17 se extraen las estructuras de 15 y 14 al archivo común [`modelica/Buffalo.mo`](modelica/Buffalo.mo), sin cambiar ecuaciones. Las ocho referencias independientes pasaron; falta comprobar los dos bancos nativos. Las escalas de cola y clientes permanecen separadas hasta tener evidencia para conectarlas.
+
+En el 18 se usa el mismo paquete para elegir una fuente de observación por pares separables por peso de medición y revisar una duración autorizada. Se probaron localmente 28 trayectorias y cuatro ciclos sintéticos. Retiro días 21, 35, 35 y 14; el mundo intermedio y el choque terminan sin candidato compatible. Pendiente verificar nativamente. Los costos, instrumentos y reglas son didácticos y no demuestran ventaja económica frente a una regla sencilla.
 
 ## Siguiente etapa
 
-Continuar en tandas de dos cuadernos y aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
+Tras confirmar 17 y 18, priorizar un conjunto de datos reales con registros adecuados y un experimento de integración útil, en lugar de multiplicar casos sintéticos. Aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
 
 Por ahora no se activa CI; la instalación y la ejecución nativa siguen en Colab. Después de verificar los nuevos ejercicios convendrá extraer los paquetes y automatizar pruebas.
 
