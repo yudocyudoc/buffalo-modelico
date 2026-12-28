@@ -13,6 +13,7 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 03 · Mecanismos rivales | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/03_mecanismos_rivales.ipynb) | ¿Qué intervenciones separan hipótesis con la misma historia inicial? |
 | 04 · Selección de pruebas | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/04_seleccion_pruebas.ipynb) | ¿Qué pruebas distinguen rivales con el menor costo garantizado? |
 | 05 · Dinámica continua y eventos discretos | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/05_dinamica_continua_eventos.ipynb) | ¿Cuándo importa la granularidad de los pedidos y las llegadas? |
+| 06 · Retroalimentación y seguimiento | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/06_retroalimentacion_seguimiento.ipynb) | ¿Cómo separar mejora operativa, respuesta lenta, arrastre y decisión de sostener? |
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
@@ -28,13 +29,15 @@ En el cuaderno 03, cinco hipótesis (tres formas funcionales) comparten una capa
 
 En el cuaderno 04, con error acotado ±0.10, la selección adaptativa explica por 4–8 puntos de investigación, frente a 8 en las tres pruebas básicas fijas; encontrar un refuerzo operativo común cuesta 4. Con ±0.20, no se garantiza explicación única; el instrumento fino permite actuar por 5 puntos, pero no garantiza identificar el refuerzo mínimo. Costos y límites de error didácticos. Las pruebas del planificador pasaron localmente y la ejecución guardada en Colab reprodujo las veinte configuraciones, extrajo las predicciones de OpenModelica y confirmó todos los resultados.
 
-En el cuaderno 05, las referencias independientes entregan 12 pedidos en los cuatro escenarios. Con llegadas regulares, la espera FIFO es cero con uno o dos baristas; con ráfagas, pasa de 72 a 24 s al reforzar. El fluido divisible predice una mejora equivalente incluso cuando la espera FIFO es cero. El caso conserva el volumen y depende de su distribución temporal y granularidad. Se verificaron las referencias analíticas y de calendario localmente; pendiente ejecutar las diez instancias de OpenModelica en Colab.
+En el cuaderno 05, las referencias independientes entregan 12 pedidos en los cuatro escenarios. Con llegadas regulares, la espera FIFO es cero con uno o dos baristas; con ráfagas, pasa de 72 a 24 s al reforzar. El fluido divisible predice una mejora equivalente incluso cuando la espera FIFO es cero. El caso conserva el volumen y depende de su distribución temporal y granularidad. Se verificaron las referencias analíticas y de calendario localmente; la corrida guardada en Colab confirmó las 10 instancias nativas, con 12 comparaciones y las comprobaciones de FIFO, conservación y áreas.
 
-## Siguientes experimentos (propuestos)
+En el cuaderno 06, una prueba de 14 días en el mundo de respuesta lenta pierde $1,304.60 durante el refuerzo, recupera $4,310.51 después de retirarlo y termina con $3,005.91 incrementales a 91 días. En el mundo nulo, el neto es −$2,240. Las cifras son construidas para ilustrar demoras y no se validan en negocios reales. Las 12 referencias SciPy pasaron localmente; falta comprobar las simulaciones nativas en Colab.
 
-1. Intervenciones, realimentación y seguimiento.
+## Siguiente etapa (propuesta)
 
-No se instala OpenModelica en GitHub ni se activa CI de momento.
+Cerrar la primera serie tras comprobar el 06; revisar capacidades y límites, extraer modelos útiles en paquetes Modelica y establecer ejecución reproducible en GitHub antes de ampliar arquitectura o integrar con Buffalo-Lab.
+
+Por ahora no se instala OpenModelica en GitHub ni se activa CI; es la siguiente etapa tras verificar los seis cuadernos.
 
 ## Referencias
 
