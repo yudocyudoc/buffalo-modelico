@@ -35,6 +35,9 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 21 · Transferencia temporal | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/21_transferencia_temporal_colas.ipynb) | ¿Se conserva la ventaja de la saturación en otros meses? |
 | 22 · Cohortes de espera | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/22_cohortes_espera_abandono.ipynb) | ¿Las tasas de salida dependen de la edad de espera? |
 
+| 23 · Diagnóstico de congestión | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/23_diagnostico_congestion.ipynb) | ¿Cambió el volumen, la fracción sin servicio o la composición de llamadas? |
+| 24 · Cohortes por estado inicial | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/24_cohortes_estado_inicial.ipynb) | ¿Qué información disponible al ingresar mejora la predicción? |
+
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
 ## Resultado inicial
@@ -81,11 +84,15 @@ En 19 y 20 se transfiere la investigación al centro de llamadas Anonymous Bank 
 
 En 21 se congelan parámetros de enero y se examinan marzo, junio, septiembre y diciembre: 89 días y 178 trayectorias de referencia. MAE lineal 1.351, saturado 1.397, perfil enero 2.039, persistencia 2.258. Saturado gana 43 días, lineal 44, dos empates; diferencia media lineal−saturado −0.047 (intervalo descriptivo de remuestreo −0.136 a +0.043). No hay ventaja general demostrada de saturación. Los modelos reciben entradas contemporáneas observadas.
 
-En 22 se añade [`modelica/CohortesEspera.mo`](modelica/CohortesEspera.mo), con dos flujos competitivos. Enero estima tasas constantes o por edad; cuatro meses posteriores contrastan incidencias a 15–300 s en llamadas con espera positiva. Brier medio multiclase constante 0.517280 vs por edad 0.514496. La pequeña ventaja no resuelve el sesgo temporal: en marzo, a 120 s, la fracción servida observada es 0.364 vs 0.685 estimada por edad. Referencias reales verificadas localmente; ejecución nativa de 21 y 22 pendiente. No se infiere causalidad ni disponibilidad de personal.
+En 22 se añade [`modelica/CohortesEspera.mo`](modelica/CohortesEspera.mo), con dos flujos competitivos. Enero estima tasas constantes o por edad; cuatro meses posteriores contrastan incidencias a 15–300 s en llamadas con espera positiva. Brier medio multiclase constante 0.517280 vs por edad 0.514496. La pequeña ventaja no resuelve el sesgo temporal: en marzo, a 120 s, la fracción servida observada es 0.364 vs 0.685 estimada por edad. Colab confirmó las 178 trayectorias del 21 y las dos cohortes del 22; resultados equivalentes a las referencias. No se infiere causalidad ni disponibilidad de personal.
+
+En 23 se recupera la entrada a VRU y se descompone el cambio de llamadas colgadas por mañana. Marzo vs enero: +98.366 llamadas/día sin servicio = +16.826 por volumen +81.540 por fracción. El cambio de esa fracción (+17.643 puntos porcentuales) se descompone en +0.368 por mezcla de dos grupos de tipo y +17.274 dentro de grupos. Identidades descriptivas, no efectos causales; septiembre excluye un día sin registros matutinos. Ejecutado localmente con los ZIP reales; no requiere OMC.
+
+En 24 se reutiliza CohortesEspera sin ecuaciones nuevas; enero estima seis cohortes por edad, cola inicial o tipo. Abril y octubre son meses no usados previamente. Referencia local: Brier abril 0.55309 (edad), 0.45411 (edad+cola), 0.54975 (edad+tipo); octubre 0.43418, 0.40728 y 0.42501. La cola previa mejora en ambos meses; no demuestra causalidad. Verificación nativa pendiente.
 
 ## Siguiente etapa
 
-Tras confirmar 21 y 22, investigar la variación temporal de las tasas y el soporte de los registros para distinguir carga, disponibilidad y mezcla de servicios; no recomendar aún una política de personal. Aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
+Tras confirmar 23 y 24, decidir si la mejora predictiva justifica integrar el contexto de cola en un mecanismo común; para evaluar políticas de personal necesitamos disponibilidad e intervenciones observadas. No prolongar el banco con variantes sin una pregunta de investigación. Aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
 
 Por ahora no se activa CI; la instalación y la ejecución nativa siguen en Colab. Después de verificar los nuevos ejercicios convendrá extraer los paquetes y automatizar pruebas.
 
