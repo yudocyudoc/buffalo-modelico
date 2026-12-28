@@ -29,6 +29,9 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 | 17 · Biblioteca compartida | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/17_biblioteca_compartida.ipynb) | ¿Se pueden importar los modelos sin copiar sus ecuaciones? |
 | 18 · Ciclo integrado | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/18_ciclo_integrado_investigacion.ipynb) | ¿Puede la evidencia dirigir la elección de observaciones y la revisión de una intervención? |
 
+| 19 · Datos reales: reconstrucción | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/19_datos_reales_reconstruccion.ipynb) | ¿Qué stocks y flujos se reconstruyen a partir de registros reales de llamadas? |
+| 20 · Datos reales: mecanismos de cola | [Abrir en Colab](https://colab.research.google.com/github/yudocyudoc/buffalo-modelico/blob/main/notebooks/20_mecanismos_cola_datos_reales.ipynb) | ¿Qué ley de salida predice mejor las colas fuera del mes de ajuste? |
+
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
 ## Resultado inicial
@@ -67,13 +70,15 @@ En el 15 se expone un contrato JSON local de consulta y predicción sobre el mod
 
 En el 16 se generan nueve parametrizaciones de histéresis y se selecciona por peor área de pendientes bajo un presupuesto físico de doce segundos de refuerzo. La referencia local selecciona umbrales 1 y 2 (área peor 27.133 en diseño) y utiliza 10.503 y 11.209 segundos en dos patrones de examen separados del diseño. La ejecución guardada confirmó las 32 consultas nativas, la misma política y el mismo cumplimiento en los dos patrones de examen. No es optimización económica ni una prueba ciega independiente.
 
-En el 17 se extraen las estructuras de 15 y 14 al archivo común [`modelica/Buffalo.mo`](modelica/Buffalo.mo), sin cambiar ecuaciones. Las ocho referencias independientes pasaron; falta comprobar los dos bancos nativos. Las escalas de cola y clientes permanecen separadas hasta tener evidencia para conectarlas.
+En el 17 se extraen las estructuras de 15 y 14 al archivo común [`modelica/Buffalo.mo`](modelica/Buffalo.mo), sin cambiar ecuaciones. La ejecución guardada confirmó los dos bancos y ocho trayectorias nativas, con balances de 260 y 152 ecuaciones. Las escalas de cola y clientes permanecen separadas hasta tener evidencia para conectarlas.
 
-En el 18 se usa el mismo paquete para elegir una fuente de observación por pares separables por peso de medición y revisar una duración autorizada. Se probaron localmente 28 trayectorias y cuatro ciclos sintéticos. Retiro días 21, 35, 35 y 14; el mundo intermedio y el choque terminan sin candidato compatible. Pendiente verificar nativamente. Los costos, instrumentos y reglas son didácticos y no demuestran ventaja económica frente a una regla sencilla.
+En el 18 se usa el mismo paquete para elegir una fuente de observación por pares separables por peso de medición y revisar una duración autorizada. Se probaron localmente 28 trayectorias y cuatro ciclos sintéticos. Retiro días 21, 35, 35 y 14; el mundo intermedio y el choque terminan sin candidato compatible. La ejecución guardada confirmó los bancos de 456 y 608 ecuaciones; 28 trayectorias y cuatro ciclos nativos, con los mismos retiros y saldos. Los costos, instrumentos y reglas son didácticos y no demuestran ventaja económica frente a una regla sencilla.
+
+En 19 y 20 se transfiere la investigación al centro de llamadas Anonymous Bank (Technion, registros reales de 1999). Enero para ajuste, febrero para examen. Se añade [`python/anonymous_bank.py`](python/anonymous_bank.py) para reconstruir colas y ocupación sin conservar identificadores, y [`modelica/ColasObservadas.mo`](modelica/ColasObservadas.mo) para contrastar dos leyes de salida. Control de contabilidad y ejecución local con registros artificiales: correctos. Descarga, reconstrucción real y ejecución nativa pendientes en Colab. Los autores solicitan reconocimiento y notificación del uso. No inferir disponibilidad de agentes ni rentabilidad de contratar a partir de estos registros.
 
 ## Siguiente etapa
 
-Tras confirmar 17 y 18, priorizar un conjunto de datos reales con registros adecuados y un experimento de integración útil, en lugar de multiplicar casos sintéticos. Aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
+Tras confirmar 19 y 20, evaluar la capacidad predictiva de las leyes de salida y las limitaciones que impone el instrumento antes de recomendar una política. Aprovechar las bibliotecas existentes antes de implementar otras. Integrar datos observados con semántica explícita; desarrollar composición y calibración sobre casos controlados y contrastes adecuados. No confundir reproducción de registros con validación causal ni datos sintéticos con observaciones. Mantener OpenModelica y SystemDynamics como candidatos a infraestructura central, sin asumir que sustituyan a la investigación ni a la inferencia.
 
 Por ahora no se activa CI; la instalación y la ejecución nativa siguen en Colab. Después de verificar los nuevos ejercicios convendrá extraer los paquetes y automatizar pruebas.
 
@@ -89,3 +94,4 @@ Por ahora no se activa CI; la instalación y la ejecución nativa siguen en Cola
 - Isaienkov, Y. [Coffee Sales](https://www.kaggle.com/datasets/ihelon/coffee-sales); [copia pública](https://huggingface.co/datasets/tablegpt/CoffeeSales).
 
 - [Copia de CoffeeSales usada en 10](https://github.com/rwahito/Coffee-Shop-Sales-2024-2025/blob/main/Coffee%20Sales.csv), blob Git `5bd821d8605dce481bf54c5f5595225b5779b863` (agregado diario incluido en el cuaderno).
+- Guedj, I. y Mandelbaum, A. (2000). [Anonymous Bank Call-Center Data: documentación](https://serveng.technion.ac.il/files/Homeworks/callcenterdata/documentation.pdf) y [descargas mensuales](https://serveng.technion.ac.il/homeworks/call-center-data/).
