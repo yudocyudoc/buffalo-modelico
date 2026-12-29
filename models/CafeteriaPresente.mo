@@ -49,6 +49,7 @@ package CafeteriaPresente
     Integer mm;
     Integer ss;
   algorithm
+    assert(Modelica.Utilities.Strings.length(hora)>=5,"Hora ausente o incompleta: "+hora);
     hh:=Modelica.Utilities.Strings.scanInteger(Modelica.Utilities.Strings.substring(hora,1,2));
     mm:=Modelica.Utilities.Strings.scanInteger(Modelica.Utilities.Strings.substring(hora,4,5));
     ss:=if Modelica.Utilities.Strings.length(hora)>=8 then Modelica.Utilities.Strings.scanInteger(Modelica.Utilities.Strings.substring(hora,7,8)) else 0;
@@ -73,6 +74,7 @@ package CafeteriaPresente
     output Integer histDia[nd,nb];
     output Integer histHora[nh,nb];
     output Integer fuera;
+    output Integer sinCierre[nd,nm];
   protected
     String comandas[:]=Modelica.Utilities.Streams.readFile("comandas.csv");
     String turnos[:]=Modelica.Utilities.Streams.readFile("turnos.csv");
@@ -93,17 +95,22 @@ package CafeteriaPresente
     assert(sensor[1]=="fecha,hora,entradas,personas_en_fila","Esquema sensor");
     entra:=fill(0,nd,nm);sale:=fill(0,nd,nm);personal:=fill(0,nd,nm);stock:=fill(0,nd,nm);
     entradaSensor:=fill(0,nd,nh);filaSensor:=fill(0,nd,nh);lecturas:=fill(0,nd,nh);
-    histDia:=fill(0,nd,nb);histHora:=fill(0,nh,nb);fuera:=0;
+    histDia:=fill(0,nd,nb);histHora:=fill(0,nh,nb);fuera:=0;sinCierre:=fill(0,nd,nm);
     for i in 2:size(comandas,1) loop
       co:=campos(comandas[i],7);
       d:=dia(co[3],inicio);assert(d>=1 and d<=nd,"Comanda fuera del periodo");
-      a:=segundo(co[4]);z:=segundo(co[5]);assert(z>=a,"Cierre anterior a emision");
-      entra[d,div(a,60)+1]:=entra[d,div(a,60)+1]+1;
-      sale[d,div(z,60)+1]:=sale[d,div(z,60)+1]+1;
-      dur:=min(nb,z-a+1);histDia[d,dur]:=histDia[d,dur]+1;
-      h:=div(a,3600)-7+1;
-      if h>=1 and h<=nh then histHora[h,dur]:=histHora[h,dur]+1;
-      else fuera:=fuera+1;end if;
+      a:=segundo(co[4]);
+      if co[5]=="" then
+        sinCierre[d,div(a,60)+1]:=sinCierre[d,div(a,60)+1]+1;
+      else
+        z:=segundo(co[5]);assert(z>=a,"Cierre anterior a emision: "+co[1]);
+        entra[d,div(a,60)+1]:=entra[d,div(a,60)+1]+1;
+        sale[d,div(z,60)+1]:=sale[d,div(z,60)+1]+1;
+        dur:=min(nb,z-a+1);histDia[d,dur]:=histDia[d,dur]+1;
+        h:=div(a,3600)-7+1;
+        if h>=1 and h<=nh then histHora[h,dur]:=histHora[h,dur]+1;
+        else fuera:=fuera+1;end if;
+      end if;
     end for;
     for i in 2:size(turnos,1) loop
       tu:=campos(turnos[i],5);d:=dia(tu[1],inicio);assert(d>=1 and d<=nd,"Turno fuera del periodo");
@@ -130,6 +137,7 @@ package CafeteriaPresente
       assert(q==0 and sum(entra[i,:])==sum(histDia[i,:]),"Balance diario de comandas");
     end for;
     assert(sum(histDia)==sum(histHora)+fuera,"Cobertura por hora");
+    assert(sum(entra)+sum(sinCierre)==size(comandas,1)-1,"Cobertura de comandas emitidas");
   annotation(Inline=false);
   end leer;
 
@@ -172,6 +180,7 @@ package CafeteriaPresente
     Integer histDia[nd,nb];
     Integer histHora[nh,nb];
     Integer fuera;
+    Integer sinCierre[nd,nm];
     Real r[4];
     String linea;
     Integer total;
@@ -180,21 +189,22 @@ package CafeteriaPresente
     Integer minPers;
     Real totalPersonal;
     Integer s;
+    Integer faltan;
   algorithm
-    (entra,sale,personal,stock,entradaSensor,filaSensor,lecturas,histDia,histHora,fuera):=leer(inicio,nd,nm,nh,nb);total:=0;act:=0;
-    Modelica.Utilities.Streams.print("dia_relativo,comandas,p50_s,p90_s,pct_mas_5min,stock_max,minutos_persona_barra","cafeteria_dias.csv");
+    (entra,sale,personal,stock,entradaSensor,filaSensor,lecturas,histDia,histHora,fuera,sinCierre):=leer(inicio,nd,nm,nh,nb);total:=0;act:=0;
+    Modelica.Utilities.Streams.print("dia_relativo,comandas_con_cierre,p50_s,p90_s,pct_mas_5min,stock_max_con_cierre,minutos_persona_barra,comandas_emitidas,comandas_sin_cierre","cafeteria_dias.csv");
     for d in 1:nd loop
       r:=estadisticas(histDia[d,:]);total:=total+integer(r[1]);if r[1]>0 then act:=act+1;end if;
       linea:=String(d);
       for j in 1:4 loop linea:=linea+","+String(r[j],significantDigits=10);end for;
-      linea:=linea+","+String(max(stock[d,:]))+","+String(sum(personal[d,:]));
+      linea:=linea+","+String(max(stock[d,:]))+","+String(sum(personal[d,:]))+","+String(sum(entra[d,:])+sum(sinCierre[d,:]))+","+String(sum(sinCierre[d,:]));
       Modelica.Utilities.Streams.print(linea,"cafeteria_dias.csv");
     end for;
-    Modelica.Utilities.Streams.print("hora_inicio,comandas,p50_s,p90_s,pct_mas_5min,pendientes_medios,personal_registrado_medio,entradas_sensor,fila_sensor_media,lecturas_sensor","cafeteria_horas.csv");
+    Modelica.Utilities.Streams.print("hora_inicio,comandas_con_cierre,p50_s,p90_s,pct_mas_5min,pendientes_medios_con_cierre,personal_registrado_medio,entradas_sensor,fila_sensor_media,lecturas_sensor,comandas_emitidas,comandas_sin_cierre","cafeteria_horas.csv");
     for h in 1:nh loop
-      r:=estadisticas(histHora[h,:]);n:=0;totalPersonal:=0;s:=0;
+      r:=estadisticas(histHora[h,:]);n:=0;totalPersonal:=0;s:=0;faltan:=sum(sinCierre[:,(h+6)*60+1:(h+7)*60]);
       for d in 1:nd loop
-        if sum(entra[d,:])>0 then
+        if sum(entra[d,:])+sum(sinCierre[d,:])>0 then
           n:=n+60;
           for j in (h+6)*60+1:(h+7)*60 loop
             totalPersonal:=totalPersonal+personal[d,j];s:=s+stock[d,j];
@@ -203,12 +213,12 @@ package CafeteriaPresente
       end for;
       linea:=String(h+6);
       for j in 1:4 loop linea:=linea+","+String(r[j],significantDigits=10);end for;
-      linea:=linea+","+String(if n>0 then s/(1.0*n) else -1)+","+String(if n>0 then totalPersonal/n else -1)+","+String(sum(entradaSensor[:,h]))+","+String(if sum(lecturas[:,h])>0 then sum(filaSensor[:,h])/(1.0*sum(lecturas[:,h])) else -1)+","+String(sum(lecturas[:,h]));
+      linea:=linea+","+String(if n>0 then s/(1.0*n) else -1)+","+String(if n>0 then totalPersonal/n else -1)+","+String(sum(entradaSensor[:,h]))+","+String(if sum(lecturas[:,h])>0 then sum(filaSensor[:,h])/(1.0*sum(lecturas[:,h])) else -1)+","+String(sum(lecturas[:,h]))+","+String(integer(r[1])+faltan)+","+String(faltan);
       Modelica.Utilities.Streams.print(linea,"cafeteria_horas.csv");
     end for;
     Modelica.Utilities.Streams.close("cafeteria_horas.csv");Modelica.Utilities.Streams.close("cafeteria_dias.csv");
     assert(total>0 and act>0,"Sin operacion");
-    Modelica.Utilities.Streams.print("Comandas: "+String(total)+"; dias activos: "+String(act)+"; fuera de 07-20: "+String(fuera));
+    Modelica.Utilities.Streams.print("Comandas emitidas: "+String(total+sum(sinCierre))+"; con cierre: "+String(total)+"; sin cierre: "+String(sum(sinCierre))+"; dias con cierres: "+String(act)+"; con cierre fuera de 07-20: "+String(fuera));
     ok:=true;Modelica.Utilities.Streams.print("CAFETERIA_REGISTROS_OK");
   annotation(Inline=false);
   end diagnostico;
@@ -306,6 +316,7 @@ package CafeteriaPresente
     Integer histDia[nd,nb];
     Integer histHora[nh,nb];
     Integer fuera;
+    Integer sinCierre[nd,nm];
     Real r[3];
     Real mejor[3];
     Real bestD;
@@ -316,11 +327,12 @@ package CafeteriaPresente
     Integer dias;
     String linea;
   algorithm
-    (entra,sale,personal,stock,entradaSensor,filaSensor,lecturas,histDia,histHora,fuera):=leer(inicio,nd,nm,nh,nb);dias:=0;perfil:=fill(0.0,nm);
+    (entra,sale,personal,stock,entradaSensor,filaSensor,lecturas,histDia,histHora,fuera,sinCierre):=leer(inicio,nd,nm,nh,nb);dias:=0;perfil:=fill(0.0,nm);
     for d in 1:nd loop
       if sum(entra[d,:])>0 then dias:=dias+1;perfil:=perfil+stock[d,:];end if;
     end for;
     assert(dias>0,"Sin dias");perfil:=perfil/dias;error:=0;
+    Modelica.Utilities.Streams.print("Ajuste condicional: "+String(sum(entra))+" comandas con cierre de "+String(sum(entra)+sum(sinCierre))+" emitidas. No estima los pendientes totales.");
     for d in 1:nd loop
       if sum(entra[d,:])>0 then error:=error+sum(abs(perfil[j]-stock[d,j]) for j in 421:(420+nh*60));end if;
     end for;
