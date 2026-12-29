@@ -37,63 +37,17 @@ package BancoIntegrado
     end for;
   end leer;
 
-  function tiempos
-    input BancoNativo.Registro r[:];
-    input Integer proxy[size(r,1)];
-    input Integer salida[size(r,1)];
-    input Integer destino[size(r,1)];
-    input Boolean incluir[31];
-    output Real res[2,11] "total, proxyValido, salidaValida, errorMedio, absMedio, dentro2,10,60, salidaAbsMedio, salidaDentro2, sinProxy";
-  protected
-    Integer g;
-    Integer e;
-  algorithm
-    res:=fill(0.0,2,11);
-    for j in 1:size(r,1) loop
-      if incluir[r[j].dia] and r[j].resultado<>0 and destino[j]>=comienzo and destino[j]<fin then
-        g:=if r[j].qi>=0 and r[j].qf>r[j].qi then 1 else 2;
-        res[g,1]:=res[g,1]+1;
-        if proxy[j]>=0 then
-          e:=proxy[j]-destino[j];res[g,2]:=res[g,2]+1;
-          res[g,4]:=res[g,4]+e;res[g,5]:=res[g,5]+abs(e);
-          if abs(e)<=2 then res[g,6]:=res[g,6]+1;end if;
-          if abs(e)<=10 then res[g,7]:=res[g,7]+1;end if;
-          if abs(e)<=60 then res[g,8]:=res[g,8]+1;end if;
-        else
-          res[g,11]:=res[g,11]+1;
-        end if;
-        if salida[j]>=0 then
-          e:=salida[j]-destino[j];res[g,3]:=res[g,3]+1;
-          res[g,9]:=res[g,9]+abs(e);
-          if abs(e)<=2 then res[g,10]:=res[g,10]+1;end if;
-        end if;
-      end if;
-    end for;
-    for g in 1:2 loop
-      assert(res[g,1]==res[g,2]+res[g,11],"Balance de registros");
-      if res[g,2]>0 then
-        for k in 4:8 loop res[g,k]:=res[g,k]/res[g,2];end for;
-      else
-        for k in 4:8 loop res[g,k]:=-1;end for;
-      end if;
-      if res[g,3]>0 then
-        res[g,9]:=res[g,9]/res[g,3];res[g,10]:=res[g,10]/res[g,3];
-      else
-        res[g,9]:=-1;res[g,10]:=-1;
-      end if;
-    end for;
-  end tiempos;
-
   impure function diario
     input BancoNativo.Registro r[:];
     input Integer tipo[size(r,1)];
     input Integer proxy[size(r,1)];
     input Integer destino[size(r,1)];
     input Integer dia;
-    output Integer entrada[T,L];
-    output Integer oracle[T,L];
-    output Integer Q[L];
-    output Integer B[L];
+    input Integer segundos;
+    output Integer entrada[T*segundos];
+    output Integer oracle[T*segundos];
+    output Integer Q[segundos];
+    output Integer B[segundos];
     output Real cap[Bins];
     output Integer n[T+1];
     output Real dur[T+1];
@@ -101,8 +55,8 @@ package BancoIntegrado
     output Integer exposicion;
     output Integer faltan;
   protected
-    Integer qD[L+1];
-    Integer bD[L+1];
+    Integer qD[segundos+1];
+    Integer bD[segundos+1];
     Integer x;
     Integer y;
     Integer a;
@@ -111,15 +65,15 @@ package BancoIntegrado
     Integer q;
     Integer b;
   algorithm
-    entrada:=fill(0,T,L);oracle:=fill(0,T,L);qD:=fill(0,L+1);bD:=fill(0,L+1);
+    entrada:=fill(0,T*segundos);oracle:=fill(0,T*segundos);qD:=fill(0,segundos+1);bD:=fill(0,segundos+1);
     n:=fill(0,T+1);dur:=fill(0.0,T+1);cap:=fill(0.0,Bins);
     abandonos:=0;exposicion:=0;faltan:=0;
     for j in 1:size(r,1) loop
       if r[j].dia==dia and r[j].resultado<>0 then
         k:=tipo[j];
         if destino[j]>=0 and proxy[j]>=0 then
-          if proxy[j]>=ini and proxy[j]<fin then entrada[k,proxy[j]-ini+1]:=entrada[k,proxy[j]-ini+1]+1;end if;
-          if destino[j]>=ini and destino[j]<fin then oracle[k,destino[j]-ini+1]:=oracle[k,destino[j]-ini+1]+1;end if;
+          if proxy[j]>=ini and proxy[j]<fin then entrada[(proxy[j]-ini)*T+k]:=entrada[(proxy[j]-ini)*T+k]+1;end if;
+          if destino[j]>=ini and destino[j]<fin then oracle[(destino[j]-ini)*T+k]:=oracle[(destino[j]-ini)*T+k]+1;end if;
         elseif destino[j]>=ini and destino[j]<fin then faltan:=faltan+1;
         end if;
         a:=r[j].qi;z:=r[j].qf;
@@ -140,18 +94,18 @@ package BancoIntegrado
       end if;
     end for;
     q:=0;b:=0;
-    for i in 1:L loop
+    for i in 1:segundos loop
       q:=q+qD[i];b:=b+bD[i];assert(q>=0 and b>=0,"Stock observado negativo");
       Q[i]:=q;B[i]:=b;exposicion:=exposicion+q;
       k:=div(i-1,1800)+1;cap[k]:=max(cap[k],b);
     end for;
-    assert(q+qD[L+1]==0 and b+bD[L+1]==0,"Balance observado");
+    assert(q+qD[segundos+1]==0 and b+bD[segundos+1]==0,"Balance observado");
     assert(sum(n[1:T])==n[T+1],"Balance tipos");
   annotation(Inline=false);
   end diario;
 
   impure function simular
-    input Integer entrada[T,:];
+    input Integer entrada[:] "Indice (segundo-1)*T+tipo";
     input Real cap[Bins];
     input Real media[T];
     input Real abandono;
@@ -173,13 +127,14 @@ package BancoIntegrado
   algorithm
     q:=fill(0.0,T);b:=fill(0.0,T);salidas:=fill(0.0,3);
     Q:=fill(0.0,P);B:=fill(0.0,P);acum:=0;
-    for i in 1:size(entrada,2) loop
+    assert(mod(size(entrada,1),T)==0 and div(size(entrada,1),T)<=L,"Dimension de llegadas");
+    for i in 1:div(size(entrada,1),T) loop
       for k in 1:T loop
         db:=min(b[k],b[k]/max(1.0,media[k]));
         dq:=min(q[k],max(0.0,abandono)*q[k]);
-        b[k]:=b[k]-db;q[k]:=q[k]-dq+entrada[k,i];
+        b[k]:=b[k]-db;q[k]:=q[k]-dq+entrada[(i-1)*T+k];
         salidas[2]:=salidas[2]+db;salidas[3]:=salidas[3]+dq;
-        acum:=acum+entrada[k,i];
+        acum:=acum+entrada[(i-1)*T+k];
       end for;
       total:=sum(q);disponibles:=max(0.0,cap[div(i-1,1800)+1]-sum(b));
       inicios:=min(total,disponibles);
@@ -198,14 +153,15 @@ package BancoIntegrado
   end simular;
 
   impure function prueba
+    input Integer pasos;
     output Boolean ok;
   protected
-    Integer e[T,121];
+    Integer e[T*pasos];
     Real Q[P];
     Real B[P];
     Real s[3];
   algorithm
-    e:=fill(0,T,121);e[1,1]:=3;
+    e:=fill(0,T*pasos);e[1]:=3;
     (Q,B,s):=simular(e,fill(2.0,Bins),fill(60.0,T),0,0);
     assert(abs(Q[1]-1)<1e-10 and abs(B[1]-2)<1e-10,"Control de transferencia cola servicio");
     assert(s[1]>2 and s[1]<=3.0000001 and abs(s[3])<1e-10,"Control de salida");
@@ -220,7 +176,7 @@ package BancoIntegrado
     input Integer mes;
     input Integer filas;
     input String cat[T];
-    input Boolean integrado;
+    input Integer segundos;
     output String nueva[T];
   protected
     BancoNativo.Registro r[filas];
@@ -231,11 +187,10 @@ package BancoIntegrado
     Boolean incluir[31];
     Boolean previo[31];
     Integer np;
-    Real tr[2,11];
-    Integer ent[T,L];
-    Integer ora[T,L];
-    Integer qo[L];
-    Integer bo[L];
+    Integer ent[T*segundos];
+    Integer ora[T*segundos];
+    Integer qo[segundos];
+    Integer bo[segundos];
     Real cap[Bins];
     Integer ns[T+1];
     Real ds[T+1];
@@ -265,24 +220,18 @@ package BancoIntegrado
     Modelica.Utilities.Streams.print("INTEGRADO_MES "+String(mes));
     (r,tipo,nueva,proxy,salida,destino):=leer(archivo,mes,filas,cat);
     incluir:=BancoDuracion.seleccion(r,mes);
-    if not integrado then
-      tr:=tiempos(r,proxy,salida,destino,incluir);
-      for g in 1:2 loop
-        linea:=String(mes)+","+String(g);
-        for k in 1:11 loop linea:=linea+","+String(tr[g,k],significantDigits=10);end for;
-        Modelica.Utilities.Streams.print(linea,"reloj_vru.csv");
-      end for;
-    else
+    assert(segundos==fin-ini,"Horizonte de examen");
       tot:=fill(0.0,26);dias:=0;
       for d in 1:31 loop
         if incluir[d] then
           (previo,np):=BancoPrediccion.diasPrevios(incluir,d);
           if np==5 then
+            Modelica.Utilities.Streams.print("INTEGRADO_DIA "+String(mes)+"/"+String(d));
             cap5:=fill(0.0,Bins);n5:=fill(0,T+1);d5:=fill(0.0,T+1);ab5:=0;exp5:=0;
             Qref:=fill(0.0,P);Bref:=fill(0.0,P);
             for p in 1:31 loop
               if previo[p] then
-                (ent,ora,qo,bo,cap,ns,ds,ab,expQ,falta):=diario(r,tipo,proxy,destino,p);
+                (ent,ora,qo,bo,cap,ns,ds,ab,expQ,falta):=diario(r,tipo,proxy,destino,p,segundos);
                 cap5:=cap5+cap/5.0;n5:=n5+ns;d5:=d5+ds;ab5:=ab5+ab;exp5:=exp5+expQ;
                 for k in 1:P loop
                   Qref[k]:=Qref[k]+qo[3601+60*(k-1)]/5.0;
@@ -294,12 +243,12 @@ package BancoIntegrado
             tasa:=if exp5>0 then ab5/(1.0*exp5) else 0;
             global:=fill(max(1.0,d5[T+1]/n5[T+1]),T);
             for k in 1:T loop mezcla[k]:=if n5[k]>=30 then max(1.0,d5[k]/n5[k]) else global[k];end for;
-            (ent,ora,qo,bo,cap,ns,ds,ab,expQ,falta):=diario(r,tipo,proxy,destino,d);
+            (ent,ora,qo,bo,cap,ns,ds,ab,expQ,falta):=diario(r,tipo,proxy,destino,d,segundos);
             (Q,B,outs):=simular(ent,cap5,global,tasa);Qpred[1,:]:=Q;Bpred[1,:]:=B;met[21]:=outs[1];met[24]:=outs[3];
             (Q,B,outs):=simular(ent,cap5,mezcla,tasa);Qpred[2,:]:=Q;Bpred[2,:]:=B;met[22]:=outs[1];met[25]:=outs[3];
             (Q,B,outs):=simular(ora,cap5,global,tasa);Qpred[3,:]:=Q;Bpred[3,:]:=B;met[23]:=outs[1];met[26]:=outs[3];
             Qpred[4,:]:=Qref;Bpred[4,:]:=Bref;
-            met[1]:=sum(qo[3601:60:L])/(1.0*P);met[2]:=sum(bo[3601:60:L])/(1.0*P);
+            met[1]:=sum(qo[3601:60:segundos])/(1.0*P);met[2]:=sum(bo[3601:60:segundos])/(1.0*P);
             for k in 1:4 loop
               met[2+k]:=sum(abs(Qpred[k,i]-qo[3601+60*(i-1)]) for i in 1:P)/P;
               met[6+k]:=sum(abs(Bpred[k,i]-bo[3601+60*(i-1)]) for i in 1:P)/P;
@@ -317,11 +266,10 @@ package BancoIntegrado
       linea:=String(mes)+","+String(dias);
       for k in 1:26 loop linea:=linea+","+String(tot[k]/dias,significantDigits=10);end for;
       Modelica.Utilities.Streams.print(linea,"integrado_resumen.csv");
-    end if;
+  annotation(Inline=false);
   end mesBanco;
 
   impure function ejecutar
-    input Boolean integrado;
     output Boolean ok;
   protected
     constant Integer meses[4]={1,3,4,5};
@@ -331,35 +279,21 @@ package BancoIntegrado
     String nueva[T];
     constant String cab="obsQ,obsB,MAEQ_global,MAEQ_tipo,MAEQ_oracle,MAEQ_perfil,MAEB_global,MAEB_tipo,MAEB_oracle,MAEB_perfil,MSEQ_global,MSEQ_tipo,MSEQ_oracle,MSEQ_perfil,entradas_proxy,entradas_reconstruidas,faltan_proxy,abandonos_obs,cap_proxy_media,inicios_obs,inicios_global,inicios_tipo,inicios_oracle,aband_global,aband_tipo,aband_oracle";
   algorithm
-    assert(prueba(),"Control fallido");Modelica.Utilities.Streams.print("INTEGRADO_CONTROL_OK");
+    assert(prueba(121),"Control fallido");Modelica.Utilities.Streams.print("INTEGRADO_CONTROL_OK");
     cat:=fill("",T);
-    if integrado then
       Modelica.Utilities.Streams.print("mes,dia,"+cab,"integrado_dias.csv");Modelica.Utilities.Streams.print("mes,dias,"+cab,"integrado_resumen.csv");
-    else
-      Modelica.Utilities.Streams.print("mes,grupo,total,proxyValido,salidaValida,errorMedio_s,absMedio_s,dentro2,dentro10,dentro60,salidaAbsMedio_s,salidaDentro2,sinProxy","reloj_vru.csv");
-    end if;
-    for j in 1:4 loop nueva:=mesBanco(archivos[j],meses[j],filas[j],cat,integrado);cat:=nueva;end for;
-    if integrado then
+
+    for j in 1:4 loop nueva:=mesBanco(archivos[j],meses[j],filas[j],cat,L);cat:=nueva;end for;
       Modelica.Utilities.Streams.close("integrado_dias.csv");Modelica.Utilities.Streams.close("integrado_resumen.csv");
-    else
-      Modelica.Utilities.Streams.close("reloj_vru.csv");
-    end if;
+
     ok:=true;Modelica.Utilities.Streams.print("INTEGRADO_NATIVO_OK");
   end ejecutar;
 
-  model RelojVru
-    Real reloj(start=0,fixed=true);
-    discrete Boolean ok(start=false,fixed=false);
-  algorithm
-    when initial() then ok:=ejecutar(false);assert(ok,"Incompleto");end when;
-  equation
-    der(reloj)=1;
-  end RelojVru;
   model ColaServicio
     Real reloj(start=0,fixed=true);
     discrete Boolean ok(start=false,fixed=false);
   algorithm
-    when initial() then ok:=ejecutar(true);assert(ok,"Incompleto");end when;
+    when initial() then ok:=ejecutar();assert(ok,"Incompleto");end when;
   equation
     der(reloj)=1;
   end ColaServicio;
