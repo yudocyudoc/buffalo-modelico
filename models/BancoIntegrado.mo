@@ -84,7 +84,7 @@ package BancoIntegrado
     end for;
   end tiempos;
 
-  function diario
+  impure function diario
     input BancoNativo.Registro r[:];
     input Integer tipo[size(r,1)];
     input Integer proxy[size(r,1)];
@@ -147,13 +147,15 @@ package BancoIntegrado
     end for;
     assert(q+qD[L+1]==0 and b+bD[L+1]==0,"Balance observado");
     assert(sum(n[1:T])==n[T+1],"Balance tipos");
+  annotation(Inline=false);
   end diario;
 
-  function simular
-    input Integer entrada[T,L];
+  impure function simular
+    input Integer entrada[T,:];
     input Real cap[Bins];
     input Real media[T];
     input Real abandono;
+    input Integer warm=comienzo-ini;
     output Real Q[P];
     output Real B[P];
     output Real salidas[3] "inicios, fin de servicio, abandonos en 7-12";
@@ -171,7 +173,7 @@ package BancoIntegrado
   algorithm
     q:=fill(0.0,T);b:=fill(0.0,T);salidas:=fill(0.0,3);
     Q:=fill(0.0,P);B:=fill(0.0,P);acum:=0;
-    for i in 1:L loop
+    for i in 1:size(entrada,2) loop
       for k in 1:T loop
         db:=min(b[k],b[k]/max(1.0,media[k]));
         dq:=min(q[k],max(0.0,abandono)*q[k]);
@@ -188,27 +190,29 @@ package BancoIntegrado
       end if;
       salidas[1]:=salidas[1]+inicios;
       assert(abs(acum-sum(q)-sum(b)-salidas[2]-salidas[3])<1e-6*(1+acum),"Balance integrado");
-      if i>=comienzo-ini+1 and mod(i-1,60)==0 then
-        p:=div(i-1-(comienzo-ini),60)+1;Q[p]:=sum(q);B[p]:=sum(b);
+      if i>=warm+1 and mod(i-1-warm,60)==0 then
+        p:=div(i-1-warm,60)+1;assert(p<=P,"Muestreo fuera de rango");Q[p]:=sum(q);B[p]:=sum(b);
       end if;
     end for;
+  annotation(Inline=false);
   end simular;
 
-  function prueba
+  impure function prueba
     output Boolean ok;
   protected
-    Integer e[T,L];
+    Integer e[T,121];
     Real Q[P];
     Real B[P];
     Real s[3];
   algorithm
-    e:=fill(0,T,L);e[1,3601]:=3;
-    (Q,B,s):=simular(e,fill(2.0,Bins),fill(60.0,T),0);
+    e:=fill(0,T,121);e[1,1]:=3;
+    (Q,B,s):=simular(e,fill(2.0,Bins),fill(60.0,T),0,0);
     assert(abs(Q[1]-1)<1e-10 and abs(B[1]-2)<1e-10,"Control de transferencia cola servicio");
     assert(s[1]>2 and s[1]<=3.0000001 and abs(s[3])<1e-10,"Control de salida");
-    (Q,B,s):=simular(e,fill(0.0,Bins),fill(60.0,T),0);
-    assert(Q[1]==3 and Q[P]==3 and sum(B)==0,"Control sin capacidad");
+    (Q,B,s):=simular(e,fill(0.0,Bins),fill(60.0,T),0,0);
+    assert(Q[1]==3 and Q[3]==3 and sum(B)==0,"Control sin capacidad");
     ok:=true;
+  annotation(Inline=false);
   end prueba;
 
   impure function mesBanco
@@ -258,6 +262,7 @@ package BancoIntegrado
     Integer dias;
     String linea;
   algorithm
+    Modelica.Utilities.Streams.print("INTEGRADO_MES "+String(mes));
     (r,tipo,nueva,proxy,salida,destino):=leer(archivo,mes,filas,cat);
     incluir:=BancoDuracion.seleccion(r,mes);
     if not integrado then
