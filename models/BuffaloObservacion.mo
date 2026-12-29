@@ -147,7 +147,7 @@ package BuffaloObservacion
       assert(abs(areaRapida-240)<1 and abs(areaLenta-1800)<1,"Areas fisicas incorrectas");
       assert(abs(areaAdministrativa-areaLenta)<1,"Areas observadas gemelas");
       assert(abs(areaRecuperable-878)<1,"Area de registro recuperable incorrecta");
-      assert(cierreRapidoRecuperable==4 and cierresSinRecuperar==1,"Recuperacion y perdida incorrectas");
+      assert(abs(cierreRapidoRecuperable-4.0)<1e-8 and cierresSinRecuperar==1,"Recuperacion y perdida incorrectas");
       assert(cobradoReal==240 and cobradoPOS==130 and cobradoManual==110,"Contabilidad de cobros incorrecta");
       Modelica.Utilities.Streams.print("area_fisica_rapida_comanda_min="+String(areaRapida/60));
       Modelica.Utilities.Streams.print("area_fisica_lenta_comanda_min="+String(areaLenta/60));
