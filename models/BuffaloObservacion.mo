@@ -124,6 +124,7 @@ package BuffaloObservacion
       cobradoManual=pre(cobradoManual)+(if not canal.y then cobradoReal-pre(cobradoReal) else 0);
     end when;
 
+  algorithm
     // Son pruebas de identidades y observabilidad, no un ajuste a datos.
     // La igualdad de las dos trazas se comprueba fuera de los instantes de conmutacion,
     // para no confundir iteraciones intermedias de evento con estados observables.
