@@ -170,15 +170,15 @@ package TermicoLaboratorio
   end experimentar;
 
   model RedTermica "Dos niveles termicos, transferencia, perdidas, sensor"
-    parameter Real ambiente=19.6;
-    parameter Real t10=19.93;
-    parameter Real t20=19.25;
-    parameter Real g1=0.5;
-    parameter Real g2=0.5;
-    parameter Real k1=0.004;
-    parameter Real k2=0.004;
-    parameter Real k12=0.0015;
-    parameter Real tau=5;
+    parameter Real ambiente=19.6 annotation(Evaluate=false);
+    parameter Real t10=19.93 annotation(Evaluate=false);
+    parameter Real t20=19.25 annotation(Evaluate=false);
+    parameter Real g1=0.5 annotation(Evaluate=false);
+    parameter Real g2=0.5 annotation(Evaluate=false);
+    parameter Real k1=0.004 annotation(Evaluate=false);
+    parameter Real k2=0.004 annotation(Evaluate=false);
+    parameter Real k12=0.0015 annotation(Evaluate=false);
+    parameter Real tau=5 annotation(Evaluate=false);
     Modelica.Blocks.Sources.CombiTimeTable mandos(tableOnFile=true,tableName="mandos",fileName="entradas.txt",columns={2,3},smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments);
     Modelica.Thermal.HeatTransfer.Components.HeatCapacitor h1(C=1,T(start=t10+273.15,fixed=true));
     Modelica.Thermal.HeatTransfer.Components.HeatCapacitor h2(C=1,T(start=t20+273.15,fixed=true));
