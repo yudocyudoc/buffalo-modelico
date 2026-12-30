@@ -20,11 +20,12 @@ package Cafeterias61_62
     Integer n=0;
     Integer tardios=0;
     Integer k;
-    Integer h[86401]=fill(0,86401);
-    Integer acum=0;
+    Real esperas[size(datos,1)];
+    Real ordenadas[size(datos,1)];
     Integer p90=0;
   algorithm
     libre := fill(7*3600.0,2);
+    esperas := fill(0.0,size(datos,1));
     for i in 1:size(datos,1) loop
       if integer(datos[i,1]) <> dia then
         if dia <> -1 then
@@ -44,18 +45,17 @@ package Cafeterias61_62
         maximo := max(maximo,espera);
         if fin-datos[i,2]>300 then tardios:=tardios+1; end if;
         assert(espera<86400,"Espera excede un dia; no ocultar saturacion");
-        h[1+integer(ceil(espera))]:=h[1+integer(ceil(espera))]+1;
+        esperas[n]:=ceil(espera);
       end if;
     end for;
     if dia <> -1 then
       extra:=extra+max(0,libre[1]-15*3600)+max(0,libre[2]-15*3600);
     end if;
     assert(n>0,"Sin pedidos en la ventana");
-    for i in 1:86401 loop
-      acum:=acum+h[i];
-      if acum>=ceil(0.9*n) then p90:=i-1; break; end if;
-    end for;
-    assert(sum(h)==n,"Balance de pedidos");
+    // Los elementos no usados quedan en cero; seleccionar el rango de n pedidos.
+    ordenadas:=Modelica.Math.Vectors.sort(esperas);
+    p90:=integer(ordenadas[size(datos,1)-n+integer(ceil(0.9*n))]);
+    assert(n<=size(datos,1),"Balance de pedidos");
     r:={n,suma/n,p90,100.0*tardios/n,extra,maximo};
   end fila;
 
@@ -129,7 +129,28 @@ package Cafeterias61_62
     r:={eleg,sust,nuevos,serv,merma,lotes,falta,sust,nuevos,obs};
   end lote;
 
-  function personal
+  impure function leerTabla
+    input String archivo;
+    input Integer n;
+    input Integer columnas;
+    output Real datos[n,columnas];
+  protected
+    String lineas[n+2];
+    Integer siguiente;
+  algorithm
+    assert(S.countLines(archivo)==n+2,"Numero de filas incorrecto en "+archivo);
+    lineas:=S.readFile(archivo);
+    assert(lineas[1]=="#1" and lineas[2]=="double datos("+String(n)+","+String(columnas)+")","Cabecera de matriz incorrecta");
+    for i in 1:n loop
+      siguiente:=1;
+      for j in 1:columnas loop
+        (datos[i,j],siguiente):=Modelica.Utilities.Strings.scanReal(lineas[i+2],siguiente);
+      end for;
+    end for;
+  annotation(Inline=false);
+  end leerTabla;
+
+  impure function personal
     input Integer n;
     input String archivo;
     output Boolean ok;
@@ -139,7 +160,7 @@ package Cafeterias61_62
     Real base[6];
     Real tasas[3]={1,0.85,0.70};
   algorithm
-    d:=S.readRealMatrix(archivo,"datos",n,2);
+    d:=leerTabla(archivo,n,2);
     r:=fila([1,25200;1,25200;1,25200],60,1,1);
     assert(r[1]==3 and abs(r[2]-20)<1e-9 and r[3]==60,"Control de dos servidores");
     S.print("servicio_s,habilidad_relativa,n,espera_media_s,p90_espera_s,pct_entrega_mayor_5min,horas_extra,max_espera_s","personal.csv");
@@ -147,7 +168,11 @@ package Cafeterias61_62
       base:=fila(d,45.0*s,1,1);
       for j in 1:3 loop
         r:=fila(d,45.0*s,tasas[j],tasas[j]);
-        if j==1 then assert(max(abs(r-base))<1e-9,"Igual habilidad e igual cobertura deben coincidir"); end if;
+        if j==1 then
+          for k in 1:6 loop
+            assert(abs(r[k]-base[k])<1e-9,"Igual habilidad e igual cobertura deben coincidir");
+          end for;
+        end if;
         S.print(String(45*s)+","+String(tasas[j])+","+String(r[1])+","+String(r[2])+","+String(r[3])+","+String(r[4])+","+String(r[5]/3600)+","+String(r[6]),"personal.csv");
       end for;
     end for;
@@ -166,7 +191,7 @@ package Cafeterias61_62
     when initial() then ok:=personal(n,"comandas.txt"); assert(ok,"Personal no terminado"); end when;
   end Personal;
 
-  function cafe
+  impure function cafe
     input Integer n;
     input String archivo;
     output Boolean ok;
@@ -178,7 +203,7 @@ package Cafeterias61_62
     Integer rec[2]={0,10};
     Integer vidas[2]={1800,3600};
   algorithm
-    d:=S.readRealMatrix(archivo,"datos",n,4);
+    d:=leerTabla(archivo,n,4);
     r:=lote([1,25400,1,1;1,25401,1,1;1,25402,1,1],2,1800,1,0);
     assert(r[2]==2 and r[5]==2 and r[6]==2 and r[7]==1,"Control lote, reposicion y merma");
     S.print("lote,vida_s,una_sustitucion_cada,un_recuperado_cada,elegibles,sustituidos,nuevos,filtrados,merma,lotes,faltantes,barra_evitada,caja_adicional,filtrados_observados","cafe.csv");
