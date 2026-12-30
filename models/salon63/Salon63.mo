@@ -238,7 +238,7 @@ package Salon63
     while ptr<=ne loop
       if ev[ptr,1]>=desde then break; end if;
       ptr:=ptr+1;
-    end loop;
+    end while;
     for d in desde:hasta loop
       estado:=fill(0,12); vence:=fill(0.0,12);
       caj:=fill(0,8); bar:=fill(0,8); finC:=fill(0.0,8); finB:=finC;
