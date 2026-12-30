@@ -2,6 +2,7 @@ name: Salon 63 nativo
 on:
   push:
     branches: [fix/63-salon-integrado]
+    paths: ['models/salon63/Salon63.mo', 'models/salon63/run63.sh', 'models/salon63/transportar63.sh', '.github/workflows/salon63-native.yml']
 jobs:
   native:
     runs-on: ubuntu-24.04
@@ -23,6 +24,7 @@ jobs:
           git init -q /tmp/sdsc
           git -C /tmp/sdsc fetch --depth 1 https://github.com/yudocyudoc/SDSC.git 49ad843eb1aaacb8ca28b7ef7ac3e12532cb8a48
           git -C /tmp/sdsc checkout --detach FETCH_HEAD
+          python -m pip install numpy
           (cd /tmp/sdsc && python -m sdsc.generar casos/vivo-reforma.json)
           export OPENMODELICALIBRARY=/tmp/msl
           CASOS=vivo-reforma bash models/salon63/run63.sh models/salon63 /tmp/sdsc/datos /tmp/resultados
