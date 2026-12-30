@@ -1,0 +1,33 @@
+name: Salon 63 nativo
+on:
+  push:
+    branches: [fix/63-salon-integrado]
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar OpenModelica y MSL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends curl gnupg jq
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends omc
+          git clone --depth 1 --branch v4.0.0 https://github.com/modelica/ModelicaStandardLibrary.git /tmp/msl
+          omc --version
+      - name: Generar fuente externa y ejecutar Reforma
+        run: |
+          git init -q /tmp/sdsc
+          git -C /tmp/sdsc fetch --depth 1 https://github.com/yudocyudoc/SDSC.git 49ad843eb1aaacb8ca28b7ef7ac3e12532cb8a48
+          git -C /tmp/sdsc checkout --detach FETCH_HEAD
+          (cd /tmp/sdsc && python -m sdsc.generar casos/vivo-reforma.json)
+          export OPENMODELICALIBRARY=/tmp/msl
+          CASOS=vivo-reforma bash models/salon63/run63.sh models/salon63 /tmp/sdsc/datos /tmp/resultados
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: salon63-resultados
+          path: /tmp/resultados/*/*.csv
