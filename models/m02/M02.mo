@@ -8,10 +8,11 @@ package M02
     input Integer c;
     output Real x[n,c];
   protected
-    String l[n]=S.readFile(f);
+    String l[n];
     Integer p;
   algorithm
     assert(S.countLines(f)==n,"Filas inesperadas "+f);
+    l:=S.readFile(f);
     for i in 1:n loop
       p:=1;
       for j in 1:c loop (x[i,j],p):=Modelica.Utilities.Strings.scanReal(l[i],p); end for;
@@ -167,16 +168,15 @@ package M02
     discrete Real fila[M](each start=inf,each fixed=true);
     discrete Real fin[C](each start=inf,each fixed=true);
     discrete Integer activos(start=0,fixed=true);
-    Real proximo;
+    discrete Real proximo(start=inf,fixed=true);
     Integer cola;
   equation
     cola=n;
-    proximo=min(min(fin),if n>0 then fila[1]+paciencia else inf);
     assert(n>=0 and activos>=0 and llegadas==n+activos+pagos+abandonos,"Balance discreto");
   algorithm
     // Eventos reales de llegada, final de servicio, abandono y cambio de turno.
     // Los bucles recorren solo clientes/servidores afectados POR EL EVENTO.
-    when {initial(),change(llegadas),change(capacidad),time>=proximo} then
+    when {initial(),change(llegadas),change(capacidad),time>=pre(proximo)} then
       n:=pre(n); fila:=pre(fila); fin:=pre(fin);
       pagos:=pre(pagos); abandonos:=pre(abandonos); activos:=pre(activos);
       for j in 1:C loop
@@ -198,6 +198,7 @@ package M02
           fila[1:M-1]:=fila[2:M]; fila[M]:=inf; n:=n-1;
         end if;
       end for;
+      proximo:=min(min(fin),if n>0 then fila[1]+paciencia else inf);
     end when;
   end Entera;
 

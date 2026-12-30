@@ -45,12 +45,18 @@ simulate(Prep,stopTime=1,numberOfIntervals=1); getErrorString();
 loadString("model Corrida extends M02.Mes(D=$D,tc=$tc); end Corrida;"); getErrorString();
 checkModel(Corrida); getErrorString();
 simulate(Corrida,stopTime=$((D*86400)),numberOfIntervals=$((D*288)),tolerance=1e-6,variableFilter="time",fileNamePrefix="mes",method="dassl"); getErrorString();
+MOS
+  timeout --kill-after=10s 600s omc ejecutar.mos > ejecutar.log 2>&1
+  for m in M02_ENTRADAS MES_M02_OK; do grep -q "$m" ejecutar.log || { tail -c 15000 ejecutar.log; exit 1; }; done
+  test "$(wc -l < pred.dat)" = "$((D*288+1))"
+  cat > evaluar.mos <<MOS
+loadModel(Modelica,{"4.0.0"});
+loadFile("$MOD/M02.mo"); getErrorString();
 loadString("model Eval extends M02.Evaluacion(D=$D); end Eval;"); getErrorString();
 simulate(Eval,stopTime=1,numberOfIntervals=1); getErrorString();
 MOS
-  timeout --kill-after=10s 600s omc ejecutar.mos > ejecutar.log 2>&1
-  for m in M02_ENTRADAS MES_M02_OK EVAL_M02_OK; do grep -q "$m" ejecutar.log || { tail -c 15000 ejecutar.log; exit 1; }; done
-  test "$(wc -l < pred.dat)" = "$((D*288+1))"
+  timeout --kill-after=10s 180s omc evaluar.mos >> ejecutar.log 2>&1
+  grep -q EVAL_M02_OK ejecutar.log || { tail -c 15000 ejecutar.log; exit 1; }
   echo "=== $caso $mes ==="
   grep -E 'M02_ENTRADAS|REGLA_M02|MES_M02_OK' ejecutar.log
   cat comparacion.csv
