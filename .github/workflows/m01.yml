@@ -1,0 +1,34 @@
+name: M-01 fuentes de congestión
+on:
+  push:
+    branches: [experimentos/m-01-fuentes-colas]
+    paths: ['models/m01/**','.github/workflows/m01.yml']
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: OpenModelica
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends curl gnupg jq
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends omc
+          git clone --depth 1 --branch v4.0.0 https://github.com/modelica/ModelicaStandardLibrary.git /tmp/msl
+      - name: Roma enero, dos fuentes con medición independiente
+        run: |
+          python -m pip install numpy
+          export CASOS=vivo-roma OPENMODELICALIBRARY=/tmp/msl
+          bash models/m01/generar_m01.sh models/transferencia64 /tmp/base64 /tmp/mundoM01
+          bash models/m01/run_m01.sh models/m01 models/salon63ds models/transferencia64 models/resolucion65 /tmp/mundoM01/publico /tmp/resultadosM01
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m01
+          path: |
+            /tmp/resultadosM01/*/*.log
+            /tmp/resultadosM01/*/*.csv
+            /tmp/resultadosM01/*/fotos*.dat
