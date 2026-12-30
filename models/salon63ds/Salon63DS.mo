@@ -24,17 +24,20 @@ package Salon63DS
     RealInput base[5] annotation(Placement(transformation(extent={{-120,50},{-80,90}})));
     RealInput espera annotation(Placement(transformation(extent={{-120,-90},{-80,-50}})));
     RealOutput oportunidades[5] annotation(Placement(transformation(extent={{90,-10},{110,10}})));
+    RealInput rechazo annotation(Placement(transformation(extent={{-120,-20},{-80,20}})));
+    Real rechazoRecordado(start=0,fixed=true);
     Real clientes(start=1,fixed=true) "Acervo relativo de demanda habitual";
     Real esperaRecordada(start=240,fixed=true) "s";
     Real altas "fraccion/s";
     Real bajas "fraccion/s";
     Real objetivo;
   equation
-    objetivo=min(1.2,max(0.8,1+beta*(1-esperaRecordada/esperaObjetivo)));
+    objetivo=min(1.2,max(0.8,1+beta*(1-esperaRecordada/esperaObjetivo-rechazoRecordado)));
     altas=max(0,objetivo-clientes)/(3*dia);
     bajas=max(0,clientes-objetivo)/(3*dia);
     der(clientes)=altas-bajas;
     der(esperaRecordada)=if sum(base)>eps then (espera-esperaRecordada)/21600 else 0;
+    der(rechazoRecordado)=if sum(base)>eps then (rechazo-rechazoRecordado)/21600 else 0;
     oportunidades=base*clientes;
   annotation(Icon(graphics={Rectangle(extent={{-100,100},{100,-100}},fillColor={230,242,224},fillPattern=FillPattern.Solid,lineColor={78,117,65}),Text(extent={{-90,25},{90,-25}},textString="Demanda / memoria")}));
   end Demanda;
@@ -98,15 +101,49 @@ package Salon63DS
     ocioBarra=max(0,disponibleBarra-trabajoBarra);
     for i in 1:5 loop
       caja[i].entra=if i<5 then llegan[i] else 0;
-      cobran[i]=if totalCaja>eps then rateCaja*max(0,caja[i].x)/totalCaja else 0;
+      cobran[i]=rateCaja*max(0,caja[i].x)/max(eps,totalCaja);
       abandonan[i]=if i<5 then max(0,caja[i].x)/paciencia*min(1,max(0,(esperaCaja-60)/paciencia)) else 0;
       caja[i].sale=cobran[i]+abandonan[i];
       barra[i].entra=if i==5 then llegan[i] else cobran[i];
-      entregan[i]=if trabajoBarra>eps then rateBebidas*max(0,barra[i].x)/trabajoBarra else 0;
+      entregan[i]=rateBebidas*max(0,barra[i].x)/max(eps,trabajoBarra);
       barra[i].sale=entregan[i];
     end for;
   annotation(Icon(graphics={Rectangle(extent={{-100,100},{100,-100}},fillColor={224,237,252},fillPattern=FillPattern.Solid,lineColor={50,88,132}),Text(extent={{-90,25},{90,-25}},textString="Caja / barra")}));
   end Servicio;
+
+  model CicloMesa
+    parameter Real N=1;
+    RealInput reserva annotation(Placement(transformation(extent={{-120,50},{-80,90}})));
+    RealInput cancela annotation(Placement(transformation(extent={{-120,-10},{-80,30}})));
+    RealInput entrega annotation(Placement(transformation(extent={{-120,-70},{-80,-30}})));
+    RealInput saleSalon annotation(Placement(transformation(extent={{80,50},{120,90}},rotation=180)));
+    RealInput empiezaLimpieza annotation(Placement(transformation(extent={{80,-10},{120,30}},rotation=180)));
+    RealInput terminaLimpieza annotation(Placement(transformation(extent={{80,-70},{120,-30}},rotation=180)));
+    Nivel libre(inicial=N) annotation(Placement(transformation(extent={{-85,20},{-55,50}})));
+    Nivel reservada annotation(Placement(transformation(extent={{-40,20},{-10,50}})));
+    Nivel ocupada annotation(Placement(transformation(extent={{5,20},{35,50}})));
+    Nivel sucia annotation(Placement(transformation(extent={{50,20},{80,50}})));
+    Nivel limpiando annotation(Placement(transformation(extent={{50,-60},{80,-30}})));
+    Modelica.Blocks.Math.Add sumaLibres annotation(Placement(transformation(extent={{-83,-55},{-63,-35}})));
+    Modelica.Blocks.Math.Add sumaReservas annotation(Placement(transformation(extent={{-38,-55},{-18,-35}})));
+  equation
+    connect(reserva,libre.sale) annotation(Line(points={{-100,70},{-48,70},{-48,35},{-55,35}},color={0,0,127}));
+    connect(reserva,reservada.entra) annotation(Line(points={{-100,70},{-45,70},{-45,35},{-40,35}},color={0,0,127}));
+    connect(cancela,sumaLibres.u1) annotation(Line(points={{-100,10},{-93,10},{-93,-39},{-85,-39}},color={0,0,127}));
+    connect(terminaLimpieza,sumaLibres.u2) annotation(Line(points={{100,-50},{90,-75},{-95,-75},{-95,-51},{-85,-51}},color={0,0,127}));
+    connect(sumaLibres.y,libre.entra) annotation(Line(points={{-62,-45},{-51,-45},{-51,-4},{-91,-4},{-91,35},{-85,35}},color={0,0,127}));
+    connect(cancela,sumaReservas.u1) annotation(Line(points={{-100,10},{-47,10},{-47,-39},{-40,-39}},color={0,0,127}));
+    connect(entrega,sumaReservas.u2) annotation(Line(points={{-100,-50},{-40,-50}},color={0,0,127}));
+    connect(sumaReservas.y,reservada.sale) annotation(Line(points={{-17,-45},{-8,-45},{-8,35},{-10,35}},color={0,0,127}));
+    connect(entrega,ocupada.entra) annotation(Line(points={{-100,-50},{0,-65},{0,35},{5,35}},color={0,0,127}));
+    connect(saleSalon,ocupada.sale) annotation(Line(points={{100,70},{40,70},{40,35},{35,35}},color={0,0,127}));
+    connect(saleSalon,sucia.entra) annotation(Line(points={{100,70},{44,70},{44,35},{50,35}},color={0,0,127}));
+    connect(empiezaLimpieza,sucia.sale) annotation(Line(points={{100,10},{90,10},{90,35},{80,35}},color={0,0,127}));
+    connect(empiezaLimpieza,limpiando.entra) annotation(Line(points={{100,10},{44,10},{44,-45},{50,-45}},color={0,0,127}));
+    connect(terminaLimpieza,limpiando.sale) annotation(Line(points={{100,-50},{87,-50},{87,-45},{80,-45}},color={0,0,127}));
+    assert(noEvent(abs(libre.x+reservada.x+ocupada.x+sucia.x+limpiando.x-N)<0.02),"Conservacion mesas");
+  annotation(Diagram(coordinateSystem(extent={{-100,-100},{100,100}})),Icon(graphics={Rectangle(extent={{-100,100},{100,-100}},fillColor={232,225,242},fillPattern=FillPattern.Solid,lineColor={119,68,142}),Text(extent={{-90,20},{90,-20}},textString="%name")}));
+  end CicloMesa;
 
   model Salon
     parameter Real mesas[2]={3,1} annotation(Evaluate=false);
@@ -126,40 +163,32 @@ package Salon63DS
     RealOutput activas annotation(Placement(transformation(extent={{90,-30},{110,-10}})));
     RealOutput trabajoLimpieza annotation(Placement(transformation(extent={{90,-60},{110,-40}})));
     RealOutput recambios[2] annotation(Placement(transformation(extent={{90,-90},{110,-70}})));
-    Nivel libre[2](inicial=mesas) annotation(Placement(transformation(extent={{-90,20},{-60,50}})));
-    Nivel reservada[2] annotation(Placement(transformation(extent={{-45,20},{-15,50}})));
-    Nivel ocupada[2] annotation(Placement(transformation(extent={{0,20},{30,50}})));
-    Nivel sucia[2] annotation(Placement(transformation(extent={{45,20},{75,50}})));
-    Nivel limpiando[2] annotation(Placement(transformation(extent={{45,-55},{75,-25}})));
+    CicloMesa ciclo[2](N=mesas) annotation(Placement(transformation(extent={{-40,-40},{40,40}})));
     Real salen[2], empiezan[2], acaban[2], tiempos[2], totalSucias, personal, espacio, rateInicio, factorFin;
   equation
     tiempos={tLimpieza*multiplicadorLimpieza,tLimpieza*multiplicadorLimpieza*factorMesa4};
-    activas=sum(max(0,limpiando[i].x) for i in 1:2);
-    totalSucias=sum(max(0,sucia[i].x) for i in 1:2);
+    activas=sum(max(0,ciclo[i].limpiando.x) for i in 1:2);
+    totalSucias=sum(max(0,ciclo[i].sucia.x) for i in 1:2);
     personal=if compartida then min(max(0,baristas),activas+max(0,ocio)) else 1;
     espacio=max(0,personal-activas);
     rateInicio=min(totalSucias,espacio)/60;
     factorFin=min(1,personal/max(eps,activas));
     trabajoLimpieza=min(personal,activas);
     for i in 1:2 loop
-      salen[i]=max(0,ocupada[i].x)/max(60,estancia);
-      empiezan[i]=if totalSucias>eps then rateInicio*max(0,sucia[i].x)/totalSucias else 0;
-      acaban[i]=max(0,limpiando[i].x)/max(30,tiempos[i])*factorFin;
-      libre[i].entra=cancelaciones[i]+acaban[i];
-      libre[i].sale=reservas[i];
-      reservada[i].entra=reservas[i];
-      reservada[i].sale=cancelaciones[i]+entregas[i];
-      ocupada[i].entra=entregas[i];
-      ocupada[i].sale=salen[i];
-      sucia[i].entra=salen[i];
-      sucia[i].sale=empiezan[i];
-      limpiando[i].entra=empiezan[i];
-      limpiando[i].sale=acaban[i];
-      libres[i]=libre[i].x;
-      ocupadas[i]=reservada[i].x+ocupada[i].x;
-      sucias[i]=sucia[i].x+limpiando[i].x;
+      salen[i]=max(0,ciclo[i].ocupada.x)/max(60,estancia);
+      empiezan[i]=rateInicio*max(0,ciclo[i].sucia.x)/max(eps,totalSucias);
+      acaban[i]=max(0,ciclo[i].limpiando.x)/max(30,tiempos[i])*factorFin;
+      ciclo[i].reserva=reservas[i];
+      ciclo[i].cancela=cancelaciones[i];
+      ciclo[i].entrega=entregas[i];
+      ciclo[i].saleSalon=salen[i];
+      ciclo[i].empiezaLimpieza=empiezan[i];
+      ciclo[i].terminaLimpieza=acaban[i];
+      libres[i]=ciclo[i].libre.x;
+      ocupadas[i]=ciclo[i].reservada.x+ciclo[i].ocupada.x;
+      sucias[i]=ciclo[i].sucia.x+ciclo[i].limpiando.x;
       recambios[i]=acaban[i];
-      assert(noEvent(abs(libre[i].x+reservada[i].x+ocupada[i].x+sucia[i].x+limpiando[i].x-mesas[i])<0.02),"Conservacion mesas");
+      assert(noEvent(abs(ciclo[i].libre.x+ciclo[i].reservada.x+ciclo[i].ocupada.x+ciclo[i].sucia.x+ciclo[i].limpiando.x-mesas[i])<0.02),"Conservacion mesas");
     end for;
   annotation(Icon(graphics={Rectangle(extent={{-100,100},{100,-100}},fillColor={238,227,244},fillPattern=FillPattern.Solid,lineColor={119,68,142}),Text(extent={{-90,25},{90,-25}},textString="Salon / recambio")}));
   end Salon;
@@ -188,7 +217,6 @@ package Salon63DS
     Salon salon(mesas={N2+2*k,N4-k},compartida=esc<>1,multiplicadorLimpieza=if esc==3 then 2 else 1,factorMesa4=if esc==6 then 1.5 else 1) annotation(Placement(transformation(extent={{20,-55},{60,-15}})));
     Real precioCohortes[5];
     Real totalPendientes;
-    Real demoraBarra;
     Real totalLlegadas(start=0,fixed=true);
     Real totalEntregas(start=0,fixed=true);
     Real totalSinMesa(start=0,fixed=true);
@@ -217,6 +245,7 @@ package Salon63DS
     // Cola de caja y trabajo pendiente de barra son señales visibles, no el tiempo de permanencia total.
     asignacion.esperaVisible=servicio.esperaCaja+0.5*servicio.esperaBarra;
     demanda.espera=esperaProxy;
+    demanda.rechazo=min(1,(perdidaMesa+asignacion.noForma+sum(servicio.abandonan))/max(eps,sum(demanda.oportunidades)));
     perdidaMesa=sum(asignacion.sinMesa);
     gruposEntregados=sum(servicio.entregan);
     ventasRate=sum(servicio.entregan[i]*precioCohortes[i] for i in 1:5);
@@ -228,7 +257,7 @@ package Salon63DS
     der(totalAbandona)=sum(servicio.abandonan);
     balanceGrupos=totalLlegadas-totalEntregas-totalSinMesa-totalNoForma-totalAbandona-totalPendientes;
     assert(noEvent(abs(balanceGrupos)<0.05),"Balance grupos");
-    assert(noEvent(abs(salon.reservada[1].x-servicio.caja[1].x-servicio.barra[1].x)<0.02 and abs(salon.reservada[2].x-sum(servicio.caja[i].x+servicio.barra[i].x for i in 2:3))<0.02),"Balance reservas");
+    assert(noEvent(abs(salon.ciclo[1].reservada.x-servicio.caja[1].x-servicio.barra[1].x)<0.02 and abs(salon.ciclo[2].reservada.x-sum(servicio.caja[i].x+servicio.barra[i].x for i in 2:3))<0.02),"Balance reservas");
   annotation(Diagram(coordinateSystem(extent={{-100,-100},{100,100}})));
   end Nucleo;
 
@@ -257,6 +286,7 @@ package Salon63DS
     Real demoraPonderada[2](each start=0,each fixed=true);
     Real espera[2];
     Boolean periodo[2];
+    Boolean abierto;
   equation
     negocio.base=if (ajuste and time<inicioContraste) or (not ajuste and time>=inicioContraste) then datos.y[1:5] else fill(0.0,5);
     negocio.cajeros=datos.y[6];
@@ -266,6 +296,7 @@ package Salon63DS
     negocio.bebidas=datos.y[10:13];
     negocio.precio=datos.y[14:17];
     periodo={time<inicioContraste,time>=inicioContraste};
+    abierto=mod(time,dia)>=25200 and mod(time,dia)<72000;
     for p in 1:2 loop
       der(ventas[p])=if periodo[p] then negocio.ventasRate else 0;
       der(entregas[p])=if periodo[p] then negocio.gruposEntregados else 0;
@@ -277,8 +308,8 @@ package Salon63DS
       der(salonGrupos[p])=if periodo[p] then sum(negocio.servicio.entregan[1:3]) else 0;
       der(recambios[p])=if periodo[p] then sum(negocio.salon.recambios) else 0;
       der(limpiezaMin[p])=if periodo[p] then negocio.salon.trabajoLimpieza/60 else 0;
-      der(ocupadasMin[p])=if periodo[p] then sum(negocio.salon.ocupadas)/60 else 0;
-      der(suciasMin[p])=if periodo[p] then sum(negocio.salon.sucias)/60 else 0;
+      der(ocupadasMin[p])=if periodo[p] and abierto then sum(negocio.salon.ocupadas)/60 else 0;
+      der(suciasMin[p])=if periodo[p] and abierto then sum(negocio.salon.sucias)/60 else 0;
       der(colaCajaMin[p])=if periodo[p] then sum(negocio.servicio.caja[i].x for i in 1:5)/60 else 0;
       der(colaBarraMin[p])=if periodo[p] then sum(negocio.servicio.barra[i].x for i in 1:5)/60 else 0;
       der(demoraPonderada[p])=if periodo[p] then negocio.esperaProxy*negocio.gruposEntregados/60 else 0;
