@@ -1,0 +1,48 @@
+name: Native smoke 61-62
+on:
+  push:
+    branches: [fix/61-62-native-smoke]
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenModelica
+        run: |
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo 'deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable' | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends omc
+          git clone --depth 1 --branch v4.0.0 https://github.com/modelica/ModelicaStandardLibrary.git /tmp/msl
+          omc --version
+      - name: Native tests
+        run: |
+          set -euxo pipefail
+          export OPENMODELICALIBRARY=/tmp/msl
+          mkdir -p /tmp/m61
+          cp models/Cafeterias61_62.mo /tmp/m61/
+          cd /tmp/m61
+          printf '#1\ndouble datos(3,2)\n1 25200\n1 25200\n1 25200\n' > comandas.txt
+          printf '#1\ndouble datos(3,4)\n1 25400 1 1\n1 25401 1 1\n1 25402 1 1\n' > pos.txt
+          for m in Personal Cafe; do
+            cat > run.mos <<MOS
+          loadModel(Modelica, {"4.0.0"});
+          getErrorString();
+          loadFile("Cafeterias61_62.mo");
+          getErrorString();
+          loadString("model Estudio extends Cafeterias61_62.$m(n=3); end Estudio;");
+          getErrorString();
+          checkModel(Estudio);
+          getErrorString();
+          simulate(Estudio,stopTime=1,numberOfIntervals=1,outputFormat="csv");
+          getErrorString();
+          MOS
+            rm -f Estudio_res.csv
+            omc run.mos 2>&1 | tee "$m.log"
+            test -s Estudio_res.csv
+          done
+          grep PERSONAL_61_OK Personal.log
+          grep CAFE_62_OK Cafe.log
+          cat personal.csv cafe.csv
