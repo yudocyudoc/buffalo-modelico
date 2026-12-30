@@ -129,7 +129,28 @@ package Cafeterias61_62
     r:={eleg,sust,nuevos,serv,merma,lotes,falta,sust,nuevos,obs};
   end lote;
 
-  function personal
+  impure function leerTabla
+    input String archivo;
+    input Integer n;
+    input Integer columnas;
+    output Real datos[n,columnas];
+  protected
+    String lineas[n+2];
+    Integer siguiente;
+  algorithm
+    assert(S.countLines(archivo)==n+2,"Numero de filas incorrecto en "+archivo);
+    lineas:=S.readFile(archivo);
+    assert(lineas[1]=="#1" and lineas[2]=="double datos("+String(n)+","+String(columnas)+")","Cabecera de matriz incorrecta");
+    for i in 1:n loop
+      siguiente:=1;
+      for j in 1:columnas loop
+        (datos[i,j],siguiente):=Modelica.Utilities.Strings.scanReal(lineas[i+2],siguiente);
+      end for;
+    end for;
+  annotation(Inline=false);
+  end leerTabla;
+
+  impure function personal
     input Integer n;
     input String archivo;
     output Boolean ok;
@@ -139,7 +160,7 @@ package Cafeterias61_62
     Real base[6];
     Real tasas[3]={1,0.85,0.70};
   algorithm
-    d:=S.readRealMatrix(archivo,"datos",n,2);
+    d:=leerTabla(archivo,n,2);
     r:=fila([1,25200;1,25200;1,25200],60,1,1);
     assert(r[1]==3 and abs(r[2]-20)<1e-9 and r[3]==60,"Control de dos servidores");
     S.print("servicio_s,habilidad_relativa,n,espera_media_s,p90_espera_s,pct_entrega_mayor_5min,horas_extra,max_espera_s","personal.csv");
@@ -170,7 +191,7 @@ package Cafeterias61_62
     when initial() then ok:=personal(n,"comandas.txt"); assert(ok,"Personal no terminado"); end when;
   end Personal;
 
-  function cafe
+  impure function cafe
     input Integer n;
     input String archivo;
     output Boolean ok;
@@ -182,7 +203,7 @@ package Cafeterias61_62
     Integer rec[2]={0,10};
     Integer vidas[2]={1800,3600};
   algorithm
-    d:=S.readRealMatrix(archivo,"datos",n,4);
+    d:=leerTabla(archivo,n,4);
     r:=lote([1,25400,1,1;1,25401,1,1;1,25402,1,1],2,1800,1,0);
     assert(r[2]==2 and r[5]==2 and r[6]==2 and r[7]==1,"Control lote, reposicion y merma");
     S.print("lote,vida_s,una_sustitucion_cada,un_recuperado_cada,elegibles,sustituidos,nuevos,filtrados,merma,lotes,faltantes,barra_evitada,caja_adicional,filtrados_observados","cafe.csv");
