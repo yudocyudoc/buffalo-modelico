@@ -1,0 +1,35 @@
+name: Transferencia 64 nativa
+on:
+  push:
+    branches: [experimentos/64-transferencia-interanual]
+    paths: ['models/transferencia64/**','.github/workflows/transferencia64.yml']
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: OpenModelica
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends curl gnupg
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends omc
+          git clone --depth 1 --branch v4.0.0 https://github.com/modelica/ModelicaStandardLibrary.git /tmp/msl
+          omc --version
+      - name: Roma enero, continuidad de registros y tres integraciones
+        run: |
+          python -m pip install numpy
+          export CASOS=vivo-roma MESES=01 OPENMODELICALIBRARY=/tmp/msl
+          bash models/transferencia64/generar64.sh /tmp/mundo64
+          bash models/transferencia64/run64.sh models/transferencia64 models/salon63ds /tmp/mundo64/publico /tmp/resultados64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transferencia64
+          path: |
+            /tmp/resultados64/*/*/*.log
+            /tmp/resultados64/*/*/*.dat
+            /tmp/resultados64/*/*/evaluacion.csv
