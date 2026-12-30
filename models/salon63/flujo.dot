@@ -1,0 +1,14 @@
+digraph salon {
+graph [rankdir=LR, bgcolor="white", pad=.25, nodesep=.30, ranksep=.55, label="Salón: dos balances acoplados (grupos y mesas)", labelloc=t, fontsize=20, fontname="Arial"];
+node [fontname="Arial", fontsize=11, color="#53677b", shape=box, style="rounded,filled", fillcolor="#f3f7fc"]; edge [fontname="Arial", fontsize=10, color="#526578"];
+subgraph cluster_grupos {label="Grupos / pedidos"; color="#d3dce8";
+l [label="Llegadas\n(grupos)"]; asignar [shape=diamond,label="¿Mesa\ncompatible?"]; caja [label="Cola de caja"]; pago [shape=ellipse,label="Cobrar"]; barra [label="Cola de barra"]; prepara [shape=ellipse,label="Preparar"]; salida [label="Entregar"]; sin [label="No compra\n(sin mesa o fila)",fillcolor="#fff2ee"];
+l->asignar; asignar->caja [label="mesa o llevar"]; asignar->sin [label="sin mesa"]; caja->sin [label="desistir"]; caja->pago->barra->prepara->salida;
+}
+subgraph cluster_mesas {label="Stock físico de mesas (unidades)"; color="#d3dce8";
+libre [label="Libres"]; reservar [shape=ellipse,label="Reservar"]; reserva [label="Reservadas"]; ocupa [shape=ellipse,label="Entregar pedido"]; ocupada [label="Ocupadas"]; levanta [shape=ellipse,label="Salir"]; sucia [label="Sucias"]; inicia [shape=ellipse,label="Iniciar limpieza"]; limpia [label="En limpieza"]; termina [shape=ellipse,label="Terminar"];
+libre->reservar->reserva->ocupa->ocupada->levanta->sucia->inicia->limpia->termina->libre;
+reserva->libre [label="cancelación",color="#b55d49"];
+}
+asignar->reservar [style=dashed,label="asignación"]; libre->asignar [style=dashed,label="disponibilidad"]; salida->ocupa [style=dashed]; personal [label="Personal de barra\n+ limpiador dedicado", fillcolor="#e1f1e7"]; personal->prepara [style=dashed,label="capacidad"]; personal->inicia [style=dashed,label="si comparte"];
+}
