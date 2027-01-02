@@ -121,21 +121,22 @@ def prepare(evidencia,out):
     base="pSinPago="+arr(pp)+",precios="+arr(prices)
     # Fixed grid rather than a probabilistic forecast. The forecast model is also run if empirical gate fails,
     # clearly labeled structural sensitivity, not a validated prediction.
-    cases=[("Validacion",ini(VAL_START-timedelta(days=1)),"validacion.txt",True,0,0,0,1,0,0,0),
-           ("ValidacionDosDias",ini(VAL_START-timedelta(days=1)),"validacion.txt",True,0,0,0,1,1,0,0)]
+    cases=[("Validacion",ini(VAL_START-timedelta(days=1)),"validacion.txt",True,0,0,0,1,0,0,0,1),
+           ("ValidacionDosDias",ini(VAL_START-timedelta(days=1)),"validacion.txt",True,0,0,0,1,1,0,0,1)]
     # per response and uptake: A0, A1, A1+pan, for same exogenous profile; alternative bread shelf-life and congestion.
-    for exp,inc,mig,add,new,life,cong in [
-        ("Bajo",0,0.5,0.10,0.0,0,0),("Medio",.10,.5,.25,.15,0,0),
-        ("Alto",.25,1,.50,.30,0,0),("MedioVida2",.10,.5,.25,.15,1,0),
-        ("MedioCarga",.10,.5,.25,.15,0,1)]:
+    for exp,inc,mig,add,new,life,cong,respaldo in [
+        ("Bajo",0,0.5,0.10,0.0,0,0,1),("Medio",.10,.5,.25,.15,0,0,1),
+        ("Alto",.25,1,.50,.30,0,0,1),("MedioVida2",.10,.5,.25,.15,1,0,1),
+        ("MedioCarga",.10,.5,.25,.15,0,1,1),("MedioSinRespaldo",.10,.5,.25,.15,0,0,0),
+        ("Nulo",0,0,0,0,0,0,1)]:
         for act,promo,pf in [("A0",0,1),("A1",1,1),("A1Pan",1,1.25)]:
-            cases.append((exp+act,ini(END),"futuro.txt",False,inc*promo,mig*promo,add*promo,pf,life,cong,new*promo))
+            cases.append((exp+act,ini(END),"futuro.txt",False,inc*promo,mig*promo,add*promo,pf if exp!="Nulo" else 1,life,cong,new*promo,respaldo))
     manifest=[]
     with (out/"Casos.mo").open("w") as f:
         f.write("within ;\npackage Casos\n")
-        for name,initial,file,val,inc,mig,add,pf,life,cong,new in cases:
-            f.write(f'  model {name}\n    extends Operativa(archivo="salida/{file}",replay={str(val).lower()},incremento={inc},migra={mig},agrega={add},factorPan={pf},vidaPan={life},impactoCarga={cong},nuevoPaquete={new},'+base+","+overrides(initial)+");\n  end "+name+";\n")
-            manifest.append(dict(name=name,validation=val,dias=14 if val else 28,inc=inc,migra=mig,agrega=add,factorPan=pf,vidaPan=life,congestion=cong,nuevoPaquete=new))
+        for name,initial,file,val,inc,mig,add,pf,life,cong,new,respaldo in cases:
+            f.write(f'  model {name}\n    extends Operativa(archivo="salida/{file}",replay={str(val).lower()},incremento={inc},migra={mig},agrega={add},factorPan={pf},vidaPan={life},impactoCarga={cong},nuevoPaquete={new},respaldoNuevo={respaldo},precioPaquete={80 if name.startswith("Nulo") else 56},'+base+","+overrides(initial)+");\n  end "+name+";\n")
+            manifest.append(dict(name=name,validation=val,dias=14 if val else 28,inc=inc,migra=mig,agrega=add,factorPan=pf,vidaPan=life,congestion=cong,nuevoPaquete=new,respaldoNuevo=respaldo,precioPaquete=80 if name.startswith("Nulo") else 56,estado_inicial=initial))
         f.write("end Casos;\n")
     (out/"casos.json").write_text(json.dumps(manifest,indent=2)+"\n")
     with (out/"correr_operativa.mos").open("w") as f:

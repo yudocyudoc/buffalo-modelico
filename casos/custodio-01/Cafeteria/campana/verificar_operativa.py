@@ -8,19 +8,22 @@ def read_run(out,c):
         for r in csv.DictReader(s):
             step=int(round(float(r["paso"])))
             rows[step]=r
+    assert set(rows)==set(range(c["dias"]*48+1)),c["name"]
     assert max(rows)==c["dias"]*48,(c["name"],max(rows))
     for k,r in rows.items():
+        assert abs(num(r,"cafeNoAtendido")-sum(num(r,x) for x in FALTANTES))<1e-5,(c["name"],k)
         for i in range(1,5):
             assert abs(float(r[f"errorBalance[{i}]"]))<1e-5,(c["name"],k,r[f"errorBalance[{i}]"])
             assert float(r[f"stock[{i}]"])>=-1e-6
     return rows
 def num(r,k):
     v=float(r[k]);assert math.isfinite(v),(k,v);return v
+FALTANTES=["bebidasPorFaltaCafe","bebidasPorFaltaLeche","bebidasPorFaltaAvena","paquetesRechazadosPan"]
 def metrics(r):
     keys=["entradas","ingreso","ingresoLineal","ventaPan","ventaCafe","ventaLeche","ventaAvena","paquetes",
           "paquetesMigrados","paquetesAgregados","paquetesNuevos","panNoAtendido","cafeNoAtendido","diasPanAgotadoProxy",
           "gruposMuestra","sinPagoMuestra","gruposAlta","sinPagoAlta"]
-    d={k:num(r,k) for k in keys}
+    d={k:num(r,k) for k in keys+FALTANTES}
     for a in ["compras","consumo","merma","stock"]:
         d[a]=[num(r,f"{a}[{i}]")for i in range(1,5)]
     assert abs(d["paquetes"]-sum(d[k]for k in ["paquetesMigrados","paquetesAgregados","paquetesNuevos"]))<1e-6
@@ -34,6 +37,8 @@ def main(out):
     alta=[x for x in ref if float(x["entradas"])>=16]
     n_alta=sum(float(x["grupos"])for x in alta);u_alta=sum(float(x["sin_pago"])for x in alta)
     validations=[]; results={}
+    from exportar_operativa import exportar
+    exportar(out,manifest,read_run,num)
     for c in manifest:
         rows=read_run(out,c);r=metrics(rows[c["dias"]*48])
         if c["validation"]:
@@ -63,6 +68,8 @@ def main(out):
         output.append(dict(caso=c["name"],delta_entradas=r["entradas"]-base["entradas"],
              delta_ingreso=r["ingreso"]-base["ingreso"],delta_ingreso_lineal=r["ingresoLineal"]-base["ingresoLineal"],
              delta_pan=r["ventaPan"]-base["ventaPan"],paquetes=r["paquetes"],pan_no_atendido=r["panNoAtendido"],
+             delta_bebidas_no_atendidas=r["cafeNoAtendido"]-base["cafeNoAtendido"],
+             delta_faltantes={k:r[k]-base[k] for k in FALTANTES},
              delta_compras=[x-y for x,y in zip(r["compras"],base["compras"])],
              delta_stock=[x-y for x,y in zip(r["stock"],base["stock"])],
              delta_merma=[x-y for x,y in zip(r["merma"],base["merma"])]))
@@ -70,6 +77,13 @@ def main(out):
     for k in ["BajoA0","AltoA0","MedioCargaA0"]:
         for metric in ["entradas","ingreso","ventaPan","ventaCafe"]:
             assert math.isclose(results[k][metric],results["MedioA0"][metric],rel_tol=0,abs_tol=1e-6),(k,metric)
+    # Null identity on all 49 states at every step, not merely terminal totals.
+    null={c["name"]:read_run(out,c) for c in manifest if c["name"].startswith("Nulo")}
+    for action in ["NuloA1","NuloA1Pan"]:
+        for k,r in null[action].items():
+            for i in range(1,50):
+                v=f"estado[{i}]"
+                assert math.isclose(num(r,v),num(null["NuloA0"][k],v),rel_tol=0,abs_tol=1e-6),(action,k,v)
     report=dict(validaciones=validations,resultados=results,comparaciones=output,
         advertencia="Sensibilidad estructural condicionada, no pronostico ni utilidad neta. Costos ausentes; puerta de disponibilidad no evaluable.")
     (out/"operativa_resultados.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")

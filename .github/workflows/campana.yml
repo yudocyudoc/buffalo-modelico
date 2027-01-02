@@ -47,3 +47,11 @@ jobs:
         with:
           name: campana-balance
           path: casos/custodio-01/Cafeteria/campana/salida/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campana-contrato
+          path: |
+            casos/custodio-01/Cafeteria/campana/salida/escenarios.csv
+            casos/custodio-01/Cafeteria/campana/salida/trayectorias.csv
+            casos/custodio-01/Cafeteria/campana/salida/economia.json
+          if-no-files-found: error

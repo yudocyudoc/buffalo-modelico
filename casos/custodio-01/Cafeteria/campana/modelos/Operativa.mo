@@ -6,6 +6,7 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
   parameter Real migra(min=0,max=1)=0 "Fraccion de pares existentes que migran";
   parameter Real agrega(min=0,max=1)=0 "Fraccion de americanos sin pan que agregan pan";
   parameter Real nuevoPaquete(min=0,max=1)=0 "Paquetes por persona incremental, resto demanda usual";
+  parameter Real respaldoNuevo(min=0,max=1)=1 "Fraccion de nuevos solicitantes que acepta cafe solo sin pan";
   parameter Real factorPan(min=0)=1;
   parameter Integer vidaPan(min=0,max=1)=0 "0 caduca al cierre; 1 queda hasta el cierre siguiente";
   parameter Real impactoCarga(min=0,max=1)=0 "Sensibilidad, no efecto causal identificado";
@@ -22,8 +23,8 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
   Modelica.Blocks.Sources.CombiTimeTable datos(tableOnFile=true,tableName="datos",fileName=archivo,
     columns=2:16,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,
     extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint);
-  parameter Real estadoInicial[45]={0,0,pan0,cafe0,0,leche0,0,avena0,pendCafe1,pendLeche1,pendAvena1,pendCafe2,pendLeche2,pendAvena2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-  discrete Real estado[45](start=estadoInicial,each fixed=true);
+  parameter Real estadoInicial[49]={0,0,pan0,cafe0,0,leche0,0,avena0,pendCafe1,pendLeche1,pendAvena1,pendCafe2,pendLeche2,pendAvena2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+  discrete Real estado[49](start=estadoInicial,each fixed=true);
   Integer paso;
   Real panNuevo;
   Real panViejo;
@@ -50,6 +51,7 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
   Real paquetesNuevos;
   Real panNoAtendido;
   Real cafeNoAtendido;
+  Real bebidasPorFaltaCafe,bebidasPorFaltaLeche,bebidasPorFaltaAvena,paquetesRechazadosPan;
   Real gruposMuestra;
   Real sinPagoMuestra;
   Real gruposAlta;
@@ -63,13 +65,14 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
     j:=if n<=6 then 1 elseif n<=10 then 2 elseif n<=15 then 3 else 4;
   end tramo;
   function avanzar
-    input Real anterior[45];
+    input Real anterior[49];
     input Real datosPaso[15];
     input Boolean replay;
     input Real incremento;
     input Real migra;
     input Real agrega;
     input Real nuevoPaquete;
+    input Real respaldoNuevo;
     input Real factorPan;
     input Integer vidaPan;
     input Real impactoCarga;
@@ -82,7 +85,7 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
     input Real tope[3];
     input Real punto[3];
     input Real precioPaquete;
-    output Real siguiente[45];
+    output Real siguiente[49];
   protected
     Integer paso;
     Real panNuevo;
@@ -110,6 +113,7 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
     Real paquetesNuevos;
     Real panNoAtendido;
     Real cafeNoAtendido;
+  Real bebidasPorFaltaCafe,bebidasPorFaltaLeche,bebidasPorFaltaAvena,paquetesRechazadosPan;
     Real gruposMuestra;
     Real sinPagoMuestra;
     Real gruposAlta;
@@ -124,7 +128,7 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
   // new visitor package, other black, milk, oats.
   Real q[8];
   Real demandados[8];
-  Real fCafe,fPan;
+  Real fCafe,fPan,rechazoNuevo;
   Real fijo,quierePan;
   Real vendidosPan,vendidosCafe;
   Real vendidoLeche,vendidoAvena;
@@ -189,12 +193,12 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
       compras:=compras+recib;
       diaFaltoPan:=false;
     end if;
-    base:=datosPaso[1]; extra:=base*incremento;
+    base:=if datosPaso[2]>0.5 then datosPaso[1] else 0; extra:=base*incremento;
     b0:=tramo(base); b1:=tramo(base+extra);
     // Baseline demand calibrated from paid sales; only relative load effect in counterfactual,
     // so no second deduction of normal groups without observed payment.
     rel:=1-impactoCarga*(1-min(1,(1-pSinPago[b1])/max(0.001,1-pSinPago[b0])));
-    d:={datosPaso[j+7] for j in 1:8};
+    d:=if datosPaso[2]>0.5 then {datosPaso[j+7] for j in 1:8} else zeros(8);
     q:={d[1]*(1-migra)+d[1]*incremento*(1-nuevoPaquete),
          d[1]*migra,
          d[2]*(1-agrega)+d[2]*incremento*(1-nuevoPaquete),
@@ -214,21 +218,28 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
     // Actual Sunday hours 08:00–15:00; other days 07:00–20:00.
     fijo:=if datosPaso[2]>0.5 then min(max(0,cafe),gastoCafeDia/(if mod(div(integer(anterior[1]),48)+(if replay then 2 else 4),7)==6 then 14 else 26)) else 0;
     fCafe:=if sum(q)>0 then min(1,max(0,cafe-fijo)/(dosisCafe*sum(q))) else 1;
+    bebidasPorFaltaLeche:=anterior[47]+demandados[7]-q[7];
+    bebidasPorFaltaAvena:=anterior[48]+demandados[8]-q[8];
+    bebidasPorFaltaCafe:=anterior[46]+sum(q)*(1-fCafe);
     q:=q*fCafe;
     vendidosCafe:=sum(q);
     vendidoLeche:=q[7]; vendidoAvena:=q[8];
     quierePan:=q[1]+q[2]+q[4]+q[5]+d[3]*(1+incremento*(1-nuevoPaquete))*rel;
     fPan:=if quierePan>0 then min(1,max(0,panNuevo+panViejo)/quierePan) else 1;
     vendidosPan:=quierePan*fPan;
+    rechazoNuevo:=q[5]*(1-fPan)*(1-respaldoNuevo);
+    vendidosCafe:=vendidosCafe-rechazoNuevo;
+    paquetesRechazadosPan:=anterior[49]+rechazoNuevo;
     usoViejo:=min(panViejo,vendidosPan);panViejo:=panViejo-usoViejo;panNuevo:=panNuevo-(vendidosPan-usoViejo);
     gastoL:=dosisLeche*vendidoLeche; usoViejo:=min(lecheVieja,gastoL); lecheVieja:=lecheVieja-usoViejo; lecheNueva:=lecheNueva-(gastoL-usoViejo);
     gastoA:=dosisAvena*vendidoAvena; usoViejo:=min(avenaVieja,gastoA); avenaVieja:=avenaVieja-usoViejo; avenaNueva:=avenaNueva-(gastoA-usoViejo);
     gastoC:=dosisCafe*vendidosCafe;cafe:=cafe-gastoC-fijo;
     consumo:=consumo+{vendidosPan,gastoC,gastoL,gastoA};
     merma[2]:=merma[2]+fijo;
-    // Both parts of package served; if bread not available, conditional fallback to normal americano.
+    // Both parts of package served; if bread not available, conditional fallback to normal americano; new visitors may reject.
+    // Released coffee remains in stock; no same-interval reallocation.
     redimidos:=(q[2]+q[4]+q[5])*fPan;
-    soloCafe:=q[1]+q[2]+q[3]+q[4]+q[5]-redimidos;
+    soloCafe:=q[1]+q[2]+q[3]+q[4]+q[5]-redimidos-rechazoNuevo;
     ingreso:=anterior[32]+precioPaquete*redimidos+precios[1]*soloCafe+precios[2]*(vendidosPan-redimidos)
        +precios[3]*q[6]+precios[4]*vendidoLeche+precios[5]*vendidoAvena+d[8]*(1+incremento*(1-nuevoPaquete))*rel;
     paquetes:=anterior[34]+redimidos;
@@ -294,6 +305,10 @@ model Operativa "Modelo hibrido de stocks-flows: una transicion explicita por me
     siguiente[43]:=sinPagoAlta;
     siguiente[44]:=diasPanAgotadoProxy;
     siguiente[45]:=if diaFaltoPan then 1 else 0;
+    siguiente[46]:=bebidasPorFaltaCafe;
+    siguiente[47]:=bebidasPorFaltaLeche;
+    siguiente[48]:=bebidasPorFaltaAvena;
+    siguiente[49]:=paquetesRechazadosPan;
   end avanzar;
 equation
   paso=integer(estado[1]);
@@ -328,9 +343,13 @@ equation
   sinPagoAlta=estado[43];
   diasPanAgotadoProxy=estado[44];
   diaFaltoPan=(estado[45]>0.5);
+  bebidasPorFaltaCafe=estado[46];
+  bebidasPorFaltaLeche=estado[47];
+  bebidasPorFaltaAvena=estado[48];
+  paquetesRechazadosPan=estado[49];
   stock={panNuevo+panViejo,cafe,lecheNueva+lecheVieja,avenaNueva+avenaVieja};
   errorBalance={pan0,cafe0,leche0,avena0}+compras-consumo-merma-stock;
   when sample(1/48,1/48) then
-    estado=avanzar(pre(estado),datos.y,replay,incremento,migra,agrega,nuevoPaquete,factorPan,vidaPan,impactoCarga,pSinPago,precios,dosisCafe,gastoCafeDia,dosisLeche,dosisAvena,tope,punto,precioPaquete);
+    estado=avanzar(pre(estado),datos.y,replay,incremento,migra,agrega,nuevoPaquete,respaldoNuevo,factorPan,vidaPan,impactoCarga,pSinPago,precios,dosisCafe,gastoCafeDia,dosisLeche,dosisAvena,tope,punto,precioPaquete);
   end when;
 end Operativa;

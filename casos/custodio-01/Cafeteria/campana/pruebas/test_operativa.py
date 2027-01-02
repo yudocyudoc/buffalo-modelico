@@ -11,7 +11,7 @@ class Operativa(unittest.TestCase):
             self.assertEqual(s["validacion"],["2025-01-15","2025-01-28"])
             self.assertEqual(s["inicial_futuro"]["pendLeche1"],21.267)
             self.assertTrue(all(n>0 for n in s["n_train_por_tramo"]))
-            self.assertEqual(len(json.loads((p/"casos.json").read_text())),17)
+            self.assertEqual(len(json.loads((p/"casos.json").read_text())),23)
             self.assertIn("datos(673,16)",(p/"validacion.txt").read_text().splitlines()[1])
             self.assertIn("datos(1345,16)",(p/"futuro.txt").read_text().splitlines()[1])
 if __name__=="__main__":unittest.main()
