@@ -8,6 +8,7 @@ for par in "insumo 263" "negocio 311"; do set -- $par
   xdotool mousemove 90 $2; sleep .4; xdotool click --repeat 2 --delay 120 1; sleep 12; xdotool mousemove 1000 1000; xdotool key ctrl+9; sleep 3; import -window root "$D/$1.png"
 done
 kill %1; sleep 2
-omc /tmp/Cafeteria/graficas.mos; sleep 12; i=0
-for w in $(xdotool search --onlyvisible --name "OMPlot"); do i=$((i+1)); xdotool windowactivate $w; xdotool windowsize $w 1300 560; sleep 2; import -window $w "$D/grafica$i.png"; done
-import -window root "$D/todo.png"; echo "$i graficas"
+cd /tmp/Cafeteria
+for q in 1 2 3; do printf $q > cual.txt; omc graficas.mos; sleep 7
+  w=$(xdotool search --onlyvisible --name "OMPlot" | tail -1); xdotool windowsize $w 1300 560; sleep 2; import -window $w "$D/grafica$q.png"; pkill -f OMPlot; sleep 1
+done

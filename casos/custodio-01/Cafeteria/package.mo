@@ -242,8 +242,11 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     Real sinPedido[4](each start=1e9,each fixed=true) "menor conteo sin pedido ni nada en camino";
     Real cierreCafe[2](start={1e9,-1e9},each fixed=true) "kg: pedido más lo que había al cerrar, menor y mayor";
     Real abreCafe[2](start={1e9,-1e9},each fixed=true) "kg: pedido más lo que había al abrir, menor y mayor";
-    Real conCambio[2](each start=-1,each fixed=true) "desde el cambio: mayor conteo con pedido, leche y avena";
-    Real sinCambio[2](each start=1e9,each fixed=true) "desde el cambio: menor conteo sin pedido ni nada en camino";
+    Real conLeche(start=-1,fixed=true) "L, desde el cambio de enero: mayor conteo con pedido";
+    Real sinLeche(start=1e9,fixed=true) "L, desde el cambio: menor conteo sin pedido";
+    Real conAvena(start=-1,fixed=true) "L";
+    Real sinAvena(start=1e9,fixed=true) "L, sin pedido ni nada en camino";
+    Real avenaAnoche(start=0,fixed=true);
     Real inicio[4](each start=0,each fixed=true) "conteo del primer día más lo vendido: avena, café, vasos";
   protected
     Integer dia(start=-1,fixed=true);
@@ -287,14 +290,12 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
           anoche[i]:=c;
           anteayer[i]:=r.y[17+i];
         end for;
-      elseif dia>=368 then
-        for i in 1:2 loop
-          c:=r.y[9+i];
-          if c>=0 and r.y[17+i]>0 then conCambio[i]:=max(pre(conCambio[i]),c); end if;
-          if c>=0 and r.y[17+i]<=0 and (i==1 or pre(anteayer[i])<=0) then sinCambio[i]:=min(pre(sinCambio[i]),c); end if;
-          anteayer[i]:=r.y[17+i];
-        end for;
       end if;
+      if dia>=368 and r.y[10]>=0 and r.y[18]>0 then conLeche:=max(pre(conLeche),r.y[10]); end if;
+      if dia>=368 and r.y[10]>=0 and r.y[18]<=0 then sinLeche:=min(pre(sinLeche),r.y[10]); end if;
+      if dia>=368 and r.y[11]>=0 and r.y[19]>0 then conAvena:=max(pre(conAvena),r.y[11]); end if;
+      if dia>=368 and r.y[11]>=0 and r.y[19]<=0 and pre(avenaAnoche)<=0 then sinAvena:=min(pre(sinAvena),r.y[11]); end if;
+      avenaAnoche:=r.y[19];
     end when;
     when terminal() then
       for i in 1:4 loop

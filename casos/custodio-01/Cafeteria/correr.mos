@@ -6,7 +6,7 @@ checkModel(Cafeteria.Historia); getErrorString();
 r:=simulate(Cafeteria.Medir,stopTime=396,numberOfIntervals=396); r.messages; getErrorString();
 m:=readFile("medidas.txt");
 t:="# Lo que mide OpenModelica en los registros\n\nCafé pedido más lo que había al cerrar: "+String(val(cierreCafe[1],396))+" a "+String(val(cierreCafe[2],396))+" kg. Más lo que había al abrir: "+String(val(abreCafe[1],396))+" a "+String(val(abreCafe[2],396))+" kg.\n";
-L1:=val(conCambio[1],396)/0.3; L2:=val(sinCambio[1],396)/0.3; A1:=val(conCambio[2],396)/0.3; A2:=val(sinCambio[2],396)/0.3;
+L1:=val(conLeche,396)/0.3; L2:=val(sinLeche,396)/0.3; A1:=val(conAvena,396)/0.3; A2:=val(sinAvena,396)/0.3;
 t:=t+"Punto de la leche según enero: de "+String(L1)+" a "+String(L2)+" L. Punto de la avena: de "+String(A1)+" a "+String(A2)+" L.\n";
 
 // 2. La historia, julio a diciembre de 2024, con cuatro mecanismos

@@ -1,4 +1,7 @@
-f:="/tmp/Cafeteria/Cafeteria.Historia_res.mat";
-plot({leche_registro,leche_modelo},fileName=f,externalWindow=true,title="Leche al cerrar, L. Desde el dia 368, punto y tope al 30 %",xLabel="dia (0 = 1 de enero de 2024)",yLabel="L",xRange={340,396},yRange={-3,115},curveWidth=2.5,curveStyle=7,autoScale=false); getErrorString();
-plot({cafe_registro,cafe_modelo},fileName=f,externalWindow=true,title="Cafe al cerrar, kg",xLabel="dia (0 = 1 de enero de 2024)",yLabel="kg",xRange={340,396},yRange={-1,28},curveWidth=2.5,curveStyle=7,autoScale=false); getErrorString();
-plot({leche.existencia.level},fileName=f,externalWindow=true,title="Nivel de leche, L",xLabel="dia (0 = 1 de enero de 2024)",yLabel="L",xRange={353,396},yRange={-3,115},curveWidth=2,curveStyle=1,autoScale=false); getErrorString();
+// omc graficas.mos, después de correr.mos: abre las gráficas en OMPlot
+f:="Cafeteria.Historia_res.mat";
+q:=stringInt(readFile("cual.txt"));
+if q==1 then plot({leche_registro,leche_modelo},fileName=f,externalWindow=true,title="Leche al cerrar, L. El dia 368 punto y tope bajan al 30 %",xLabel="dia (0 = 1 de enero de 2024)",yLabel="L",xRange={340,396},yRange={-3,115},curveWidth=2.5,curveStyle=7,autoScale=false); end if;
+if q==2 then plot({cafe_registro,cafe_modelo},fileName=f,externalWindow=true,title="Cafe al cerrar, kg",xLabel="dia (0 = 1 de enero de 2024)",yLabel="kg",xRange={340,396},yRange={-1,28},curveWidth=2.5,curveStyle=7,autoScale=false); end if;
+if q==3 then plot({leche.existencia.level},fileName=f,externalWindow=true,title="Nivel de leche, L",xLabel="dia (0 = 1 de enero de 2024)",yLabel="L",xRange={353,396},yRange={-3,115},curveWidth=2,curveStyle=1,autoScale=false); end if;
+getErrorString();
