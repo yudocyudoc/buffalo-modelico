@@ -22,9 +22,9 @@ jobs:
       - name: Correr la prueba
         run: |
           cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria
-          for m in cafe balance correr visitas; do omc $m.mos > salida_$m.txt 2>&1; tail -c 9000 salida_$m.txt; done
-          D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"; cp -f salida_*.txt medidas*.txt resultados.md visitas.md cafe_*.md "$D/"
-          ! grep -qiw "nan" resultados.md cafe_modelo.md cafe_balance.md visitas.md
+          for m in cafe balance correr visitas campana; do omc $m.mos > salida_$m.txt 2>&1; tail -c 9000 salida_$m.txt; done
+          D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"; cp -f salida_*.txt medidas*.txt resultados.md visitas.md campana.md cafe_*.md "$D/"
+          ! grep -qiw "nan" resultados.md cafe_modelo.md cafe_balance.md visitas.md campana.md
       - uses: actions/upload-artifact@v4
         with:
           name: cafeteria

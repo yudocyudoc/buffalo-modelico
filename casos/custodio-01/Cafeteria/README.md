@@ -111,6 +111,7 @@ $omc = "$env:OPENMODELICAHOME\bin\omc.exe"
 & $omc balance.mos     # el café alimentado solo con registros
 & $omc correr.mos      # mide, simula y escribe resultados.md; va al final porque de aquí salen las gráficas
 & $omc visitas.mos     # por qué entra menos gente
+& $omc campana.mos     # qué pasa si llega 10, 25 o 50 % más gente (CAMPANA.md)
 & $omc graficas.mos    # abre las gráficas en OMPlot
 ```
 

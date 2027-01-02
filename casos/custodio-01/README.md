@@ -65,6 +65,7 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 ## Qué queda abierto
 
 - **Entra menos gente:** cerca de 15 % menos que hace un año, sobre todo por la tarde. No se sabe por qué, ni si empezó en octubre o venía bajando todo el año. Ver [VISITAS.md](Cafeteria/VISITAS.md). Aquí se decía que la leche no lo explica porque faltó igual todo el año; esa razón no alcanza para descartarla.
+- **"Quiero más gente":** tener leche, sin campaña, vende más que traer 25 % más gente a la operación de 2024. Ver [CAMPANA.md](Cafeteria/CAMPANA.md).
 - **El café y la avena.** La API mueve todos los insumos juntos. El café llegó a cero dos días y la avena 12. En un negocio real se cambiaría solo la leche y la avena.
 - **Un solo negocio, 27 días, contra su propio pasado.** No hay un gemelo sin el cambio.
 

@@ -1,0 +1,17 @@
+// "Quiero más gente": qué pasa si llega 10, 25 o 50 % más, con distintas reglas de pedido.  omc campana.mos
+loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
+r:=simulate(Cafeteria.MedirCafe,stopTime=396,numberOfIntervals=396); r:=simulate(Cafeteria.Medir,stopTime=396,numberOfIntervals=396); getErrorString();
+m:=readFile("medidas.txt")+readFile("medidas_cafe.txt")+"puntoLeche=52\npuntoAvena=9.16667\ndel=0\nal=365\ndesde=0\n";
+regla:={"como pedían","todo al 30 %","cada noche, sin contar lo que caduca (28 L y 8 L)","la misma, con 40 % más de tope (39 L y 11 L)"};
+pr:={"factor=1\nfactorOtros=1\n","factor=0.3\nfactorOtros=0.3\n","factor=1\nfactorOtros=1\nleche.encargado.soloUtil=1\navena.encargado.soloUtil=1\ntopeLeche=28\ntopeAvena=8\npuntoLeche=28\npuntoAvena=8\n","factor=1\nfactorOtros=1\nleche.encargado.soloUtil=1\navena.encargado.soloUtil=1\ntopeLeche=39\ntopeAvena=11\npuntoLeche=39\npuntoAvena=11\n"};
+personas:=128.585; g:={1.0,1.1,1.25,1.5};
+t:="# Más gente, con la de 2024 como base. Sin límite de caja, barra ni mesas\n\n| Cómo piden | Gente | Venta, MXN por día | MXN por cada persona de más | Sin leche, % del tiempo | Sin café, % |\n| --- | --- | --- | --- | --- | --- |\n";
+for i in 1:4 loop
+  for j in 1:4 loop
+    writeFile("caso.txt",m+pr[i]+"gente="+String(g[j])+"\n");
+    r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+    v:=val(mod[4],396)/366; if j==1 then b:=v; end if;
+    t:=t+"| "+regla[i]+" | "+String(g[j])+" | "+String(v)+" | "+(if j==1 then "" else String((v-b)/((g[j]-1)*personas)))+" | "+String(val(venta.sinLeche,366)/3.66)+" | "+String(val(venta.sinCafe,366)/3.66)+" |\n";
+  end for;
+end for;
+writeFile("campana.md",t); print(t); getErrorString();
