@@ -207,7 +207,7 @@
    "Días con café en cero al cerrar": 2.0,
    "Días con avena en cero al cerrar": 12.0,
    "Leche comprada, L por día": 14.883928571428571,
-   "Leche perdida, L por día": 2.340757456828886,
+   "Leche perdida, L por día": 5.376471742543172,
    "Venta por persona que entra, MXN": 60.90509461426492
   }
  },
@@ -279,7 +279,7 @@
  ],
  "corridas": {
   "396": 3753,
-  "28": 35
+  "28": 44
  },
  "descuadre_maximo": 5.384208634495735e-10
 }

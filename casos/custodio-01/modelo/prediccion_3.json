@@ -27,22 +27,23 @@
  ],
  "gente": "la de los últimos 28 días, por 0.85, 1 y 1.15",
  "venta": "rango del modelo por lo que se han apartado los registros en tramos de 28 días de 2024: 0.979 a 1.051",
+ "dias": "rango del modelo más un día por lado, que es lo que se apartó la avena en enero",
  "prediccion": {
   "Días con leche en cero al cerrar": [
-   1.0,
-   3.0
+   0.0,
+   4.0
   ],
   "Días sin una sola bebida con leche": [
-   1.0,
-   3.0
+   0.0,
+   4.0
   ],
   "Días con café en cero al cerrar": [
-   1.0,
-   5.0
+   0.0,
+   6.0
   ],
   "Días con avena en cero al cerrar": [
-   10.0,
-   12.0
+   9.0,
+   13.0
   ],
   "Leche comprada, L por día": [
    16.1,
@@ -60,19 +61,19 @@
  "si_se_siguiera_en_0.3": {
   "Días con leche en cero al cerrar": [
    0.0,
-   1.0
+   2.0
   ],
   "Días sin una sola bebida con leche": [
    0.0,
-   1.0
+   2.0
   ],
   "Días con café en cero al cerrar": [
-   5.0,
-   8.0
+   4.0,
+   9.0
   ],
   "Días con avena en cero al cerrar": [
-   11.0,
-   17.0
+   10.0,
+   18.0
   ],
   "Leche comprada, L por día": [
    13.5,
@@ -87,8 +88,39 @@
    64.4
   ]
  },
- "falla_si": [
-  "cualquier renglón de la predicción queda fuera de su rango",
-  "en particular: si la leche llega a cero en 6 días o más, la regla de pedido o la caducidad del modelo están mal"
- ]
+ "si_pidieran_al_abrir": {
+  "Días con leche en cero al cerrar": [
+   7.0,
+   9.0
+  ],
+  "Días sin una sola bebida con leche": [
+   8.0,
+   10.0
+  ],
+  "Días con café en cero al cerrar": [
+   1.0,
+   7.0
+  ],
+  "Días con avena en cero al cerrar": [
+   13.0,
+   16.0
+  ],
+  "Leche comprada, L por día": [
+   13.5,
+   13.7
+  ],
+  "Leche perdida, L por día": [
+   4.2,
+   6.1
+  ],
+  "Venta por persona que entra, MXN": [
+   47.8,
+   54.7
+  ]
+ },
+ "venta_contra_seguir_en_0.3_pct": [
+  -3.5,
+  8.5
+ ],
+ "falla_si": "algún renglón de la predicción queda fuera de su rango"
 }
