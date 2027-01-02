@@ -20,7 +20,7 @@ jobs:
       - name: Correr
         run: |
           cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria; D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
-          for m in $(cat pruebas.txt); do omc $m > salida_$m.txt 2>&1 || true; cp -f salida_$m.txt "$D/"; done
+          for m in $(cat pruebas.txt); do timeout ${LIMITE:-200} omc $m > salida_$m.txt 2>&1 || true; cp -f salida_$m.txt "$D/"; done
           cp -f *.md medidas*.txt "$D/"; rm -f "$D/README.md"
       - name: Capturas
         run: |

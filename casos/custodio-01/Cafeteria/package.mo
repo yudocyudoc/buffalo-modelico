@@ -747,7 +747,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       constant Real tau[5]={15,30,60,120,240};
     algorithm
       Modelica.Utilities.Files.removeFile(salida); Modelica.Utilities.Files.removeFile(semanas);
-      T:=leer(datos,N,18); X:=calendario(T); todo:=fill(true,N);
+      pon("inicia",salida); T:=leer(datos,N,18); pon("leyó",salida); X:=calendario(T); pon("calendario",salida); todo:=fill(true,N);
       for f in 1:N loop y[f]:=log(T[f,7]); antes[f]:=f-1<corte; lab[f]:=T[f,2]<5.5; end for;
       P:=[tramo(N,corte,349),tramo(N,350,371),tramo(N,372,395)];
       pon("# Visitas\n\nTodo contra lo que se espera por día de la semana, festivo, lluvia y avance del mes. Entre paréntesis, dos errores estándar, agrupando por semana.\n\n| | 28 oct a 15 dic | 16 dic a 6 ene | 7 a 30 ene |\n| --- | --- | --- | --- |",salida);
