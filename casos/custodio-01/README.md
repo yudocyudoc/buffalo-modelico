@@ -32,7 +32,7 @@ La leche tirada no aparece como merma: esa tabla solo registra comida.
 
 ## Qué se hizo
 
-Punto de pedido y tope de compra al 30 %, durante 28 días (`POST /experimento`, acción `abasto`). Todas las peticiones, también las 20 rechazadas, están en [solicitudes.json](solicitudes.json).
+Punto de pedido y tope de compra al 30 %, durante 28 días (`POST /experimento`, acción `abasto`). Todas las peticiones, también las 20 rechazadas, están en [solicitudes.json](solicitudes.json). Las 22 de abasto encajan con una regla sencilla: la API acepta solo si el factor del tope es igual o mayor que el del punto, y el que no se manda vale 1.
 
 | | Octubre a diciembre | Con el cambio, 4 al 30 de enero |
 | --- | --- | --- |
@@ -75,9 +75,28 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 
 ![Entradas por mes contra enero](resultados/entradas.png)
 
+## ¿Qué regla evita el hueco sin dejar sin café?
+
+Ya está en OpenModelica, con leche de hoy y de ayer, pedidos en camino y los cuatro insumos atados a la misma política: [C-02](c_02_abasto.ipynb), con sus [resultados](modelo/resultados.json) y el modelo [Abasto.mo](modelo/Abasto.mo).
+
+![Qué deja cada regla](modelo/politicas.png)
+
+| Simulación con la gente de 2024 | Venta, MXN por día | Leche perdida, L por día | Sin leche | Sin avena | Sin café |
+| --- | --- | --- | --- | --- | --- |
+| La original | 6,514 | 27.4 | 33 % | 50 % | 0 % |
+| Todo al 30 %, lo aplicado en enero | 7,368 | 3.1 | 2 % | 32 % | 8 % |
+| Todo al 40 %, lo mejor de la API | 7,764 | 5.6 | 6 % | 27 % | 2 % |
+| Solo leche y avena al 30 % | 8,070 | 2.3 | 1 % | 31 % | 0 % |
+| Cada noche, contando solo lo que servirá | 8,402 | 1.5 | 0 % | 1 % | 0 % |
+
+- **Corresponde:** medido con enero a junio de 2024, acierta todos los días con y sin leche de julio a diciembre (175 de 175) y se aparta 6 % en la venta diaria. El café se desfasa unos días.
+- **Con 2024 no se podía asegurar que el cambio funcionaría.** El punto de la leche no se ve en esa historia, y según su valor quedaban de 0 a 35 % de días sin leche.
+- **El problema de fondo:** al cerrar, la regla cuenta leche que caduca esa noche.
+- La [predicción 3](modelo/prediccion_3.json), para 28 días al 40 %, está congelada y **sin ejecutar**.
+
 ## Siguiente pregunta
 
-¿Qué regla de pedido evita el hueco de la leche sin dejar sin café? Falta llevar el balance a OpenModelica, con leche fresca, leche de ayer, demora de un día y caducidad. Hasta ahora el balance está **solo en Python**.
+¿Vale la pena gastar un avance en el 40 %? Prueba el modelo, pero en 28 días no se notaría en la venta (−3.5 a +8.5 %). La regla que más cambia la venta no existe en la API: habría que agregarla a SDSC.
 
 ## Cómo se trabajó, y sus límites
 
@@ -91,13 +110,15 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 ```bash
 pip install numpy pandas matplotlib
 python codigo/analizar.py        # todos los números y las figuras, desde evidencia/
-python codigo/balance_leche.py   # el balance y su contraste
+python codigo/balance_leche.py   # el primer balance, en Python; lo reemplaza C-02
 ```
 
 | Carpeta | Contenido |
 | --- | --- |
 | `evidencia/` | Las 16 fuentes de la API al corte 2025-01-30, comprimidas |
 | `resultados/` | `resultados.json`, `balance.json`, `dias.csv` y las figuras |
+| `c_02_abasto.ipynb` | El modelo en OpenModelica: abre en Colab, o corre con el flujo `C-02 abasto nativo` de GitHub Actions |
+| `modelo/` | `Abasto.mo`, diagramas, figuras, `resultados.json`, `politicas.csv` y la predicción 3 |
 | `codigo/` | `analizar.py`, `balance_leche.py`, `descargar.py` y `custodio.py` (encender uno nuevo) |
 | `estado_inicial.json`, `estado_final.json` | Respuestas de `GET /estado` |
 
