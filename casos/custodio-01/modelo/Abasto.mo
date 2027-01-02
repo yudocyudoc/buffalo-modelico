@@ -10,6 +10,7 @@ package Abasto "Existencias por edad, pedidos en camino y venta que no se atiend
     parameter Integer regla=1 "1 nivel al cerrar, 2 nivel al abrir, 3 calendario" annotation(Evaluate=false);
     parameter Integer cada=3 "días, solo si el pedido es por calendario" annotation(Evaluate=false);
     parameter Integer desfase=0 "días, solo si el pedido es por calendario" annotation(Evaluate=false);
+    parameter Integer util=0 "1: al decidir cuenta solo lo que todavía servirá cuando llegue el pedido" annotation(Evaluate=false);
     parameter Real hoy0=0 annotation(Evaluate=false);
     parameter Real ayer0=0 annotation(Evaluate=false);
     parameter Real manana0=0 "llega en la próxima apertura" annotation(Evaluate=false);
@@ -37,6 +38,7 @@ package Abasto "Existencias por edad, pedidos en camino y venta que no se atiend
     // FLUJOS
     Real usoDeAyer "unidad/día";
     Real usoDeHoy "unidad/día";
+    Real cuenta "lo que la regla cree tener: existencias más lo que está en camino";
     Real cuadre "lo que entró menos lo que salió menos lo que hay: siempre cero";
   equation
     hay=hoy+ayer>nada;
@@ -46,6 +48,7 @@ package Abasto "Existencias por edad, pedidos en camino y venta que no se atiend
     der(hoy)=-usoDeHoy-(if perdida==2 then merma*hoy else 0);
     der(usado)=usoDeAyer+usoDeHoy;
     der(mermado)=if perdida==2 then merma*(hoy+ayer) else 0;
+    cuenta=(if util==1 and perdida==1 then (if demora==1 then hoy else 0) else hoy+ayer)+pre(manana)+pre(pasado);
     cuadre=hoy0+ayer0+comprado-usado-mermado-caducado-hoy-ayer;
     when abre then
       reinit(ayer,if perdida==1 then pre(hoy) else 0);
@@ -55,7 +58,7 @@ package Abasto "Existencias por edad, pedidos en camino y venta que no se atiend
       dia=pre(dia)+(if abre then 1 else 0);
       comprado=pre(comprado)+(if abre then pre(manana) else 0);
       caducado=pre(caducado)+(if abre and perdida==1 then pre(ayer) else 0);
-      pedido=if regla==1 then (if cierra and hoy+ayer+pre(manana)+pre(pasado)<=punto*factorPunto+10*nada then max(0.0,tope*factorTope-hoy-ayer-pre(manana)-pre(pasado)) else 0)
+      pedido=if regla==1 then (if cierra and cuenta<=punto*factorPunto+10*nada then max(0.0,tope*factorTope-cuenta) else 0)
         elseif regla==2 then (if abre and pre(hoy)+(if perdida==1 then 0 else pre(ayer))+pre(manana)+pre(pasado)<=punto*factorPunto+10*nada then max(0.0,tope*factorTope-pre(hoy)-(if perdida==1 then 0 else pre(ayer))-pre(manana)-pre(pasado)) else 0)
         else (if cierra and mod(pre(dia)+cada-desfase,cada)==0 then tope*factorTope else 0);
       pedidoTotal=pre(pedidoTotal)+pedido;
