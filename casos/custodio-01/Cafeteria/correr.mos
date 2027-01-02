@@ -1,0 +1,54 @@
+// Toda la prueba, solo con OpenModelica:  omc correr.mos
+loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
+checkModel(Cafeteria.Historia); getErrorString();
+
+// 1. Medir
+r:=simulate(Cafeteria.Medir,stopTime=396,numberOfIntervals=396); r.messages; getErrorString();
+m:=readFile("medidas.txt");
+t:="# Lo que mide OpenModelica en los registros\n\nCafé pedido más lo que había al cerrar: "+String(val(cierreCafe[1],396))+" a "+String(val(cierreCafe[2],396))+" kg. Más lo que había al abrir: "+String(val(abreCafe[1],396))+" a "+String(val(abreCafe[2],396))+" kg.\n";
+L1:=val(conLeche,396)/0.3; L2:=val(sinLeche,396)/0.3; A1:=val(conAvena,396)/0.3; A2:=val(sinAvena,396)/0.3;
+t:=t+"Punto de la leche según enero: de "+String(L1)+" a "+String(L2)+" L. Punto de la avena: de "+String(A1)+" a "+String(A2)+" L.\n";
+
+// 2. La historia, julio a diciembre de 2024, con cuatro mecanismos
+N:=184;
+al2:="leche.encargado.regla=2\navena.encargado.regla=2\ncafe.encargado.regla=2\nvasos.encargado.regla=2\n";
+caso:={"pide según lo que hay al cerrar","pide según lo que había al abrir","pide cada 3 días","la leche se pierde de a poco"};
+pone:={"",al2,"leche.encargado.regla=3\n","leche.vida.perdida=2\nleche.vida.merma=0.2\n"};
+t:=t+"\n# Julio a diciembre de 2024\n\n| Mecanismo | Leche, noches que coinciden | Avena | Leche comprada, L por día | Leche perdida | Pedidos de café | Café, se aparta kg | Venta, MXN por día | Venta diaria, se aparta % |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n";
+for i in 1:4 loop
+  writeFile("caso.txt",m+pone[i]);
+  r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+  if i==1 then
+    print(r.messages);
+    t:=t+"| Registros |  |  | "+String(val(reg[5],396)/N)+" | "+String(val(reg[6],396)/N)+" | "+String(val(reg[7],396))+" |  | "+String(val(reg[4],396)/N)+" | "+String(100*val(aparta[3],396)/val(reg[4],396))+" si gastaran siempre igual |\n";
+  end if;
+  t:=t+"| "+caso[i]+" | "+String(val(iguales[1],396))+" de "+String(val(noches[1],396))+" | "+String(val(iguales[2],396))+" de "+String(val(noches[2],396))+" | "+String(val(mod[5],396)/N)+" | "+String(val(mod[6],396)/N)+" | "+String(val(mod[7],396))+" | "+String(val(aparta[1],396)/val(noches[3],396))+" | "+String(val(mod[4],396)/N)+" | "+String(100*val(aparta[2],396)/val(reg[4],396))+" |\n";
+end for;
+
+// 3. Enero de 2025 con el factor 0.3, del 5 al 30
+K:=26;
+t:=t+"\n# 5 al 30 de enero de 2025, con punto y tope al 30 %\n\n| Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |\n| --- | --- | --- | --- | --- | --- | --- |\n";
+pl:={0.0,10.0,20.0,30.0,40.0,L1+0.1,(L1+L2)/2,L2-0.1,65.0,L1+0.1,L2-0.1,65.0,50.0};
+mec:={1,1,1,1,1,1,1,1,1,2,2,2,3};
+for i in 1:13 loop
+  writeFile("caso.txt",m+pone[mec[i]]+"del=370\nal=395\npuntoAvena="+String((A1+A2)/2)+"\npuntoLeche="+String(pl[i])+"\n");
+  r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+  if i==1 then t:=t+"| Registros |  | "+String(val(reg[1],396))+" de "+String(val(noches[1],396))+" | "+String(val(reg[2],396))+" de "+String(val(noches[2],396))+" | "+String(val(reg[3],396))+" de "+String(val(noches[3],396))+" | "+String(val(reg[5],396)/K)+" | "+String(val(reg[4],396)/K)+" |\n"; end if;
+  t:=t+"| "+caso[mec[i]]+" | "+String(pl[i])+" | "+String(val(mod[1],396))+" | "+String(val(mod[2],396))+" | "+String(val(mod[3],396))+" | "+String(val(mod[5],396)/K)+" | "+String(val(mod[4],396)/K)+" |\n";
+end for;
+
+// 4. Reglas de pedido, con la gente de todo 2024
+p:=m+"del=0\nal=365\ndesde=0\npuntoLeche="+String((L1+L2)/2)+"\npuntoAvena="+String((A1+A2)/2)+"\n";
+regla:={"la original","todo al 30 %","todo al 40 %","todo al 50 %","solo leche y avena al 30 %","cada noche, sin contar lo que caduca: 28 L de leche y 8 de avena"};
+pr:={"factor=1\nfactorOtros=1\n","factor=0.3\nfactorOtros=0.3\n","factor=0.4\nfactorOtros=0.4\n","factor=0.5\nfactorOtros=0.5\n","factor=0.3\nfactorOtros=1\n","factor=1\nfactorOtros=1\nleche.encargado.soloUtil=1\navena.encargado.soloUtil=1\ntopeLeche=28\ntopeAvena=8\npuntoLeche=28\npuntoAvena=8\n"};
+t:=t+"\n# Reglas de pedido con la gente de 2024\n\n| Regla | Venta, MXN por día | Leche comprada, L por día | Leche perdida, L por día | Sin leche, % del tiempo | Sin avena | Sin café |\n| --- | --- | --- | --- | --- | --- | --- |\n";
+for i in 1:6 loop
+  writeFile("caso.txt",p+pr[i]);
+  r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+  t:=t+"| "+regla[i]+" | "+String(val(mod[4],396)/366)+" | "+String(val(mod[5],396)/366)+" | "+String(val(mod[6],396)/366)+" | "+String(val(venta.sinLeche,366)/3.66)+" | "+String(val(venta.sinAvena,366)/3.66)+" | "+String(val(venta.sinCafe,366)/3.66)+" |\n";
+end for;
+writeFile("resultados.md",t); print(t); getErrorString();
+
+// 5. Deja lista la corrida que se grafica: 2024 y el cambio de enero
+writeFile("caso.txt",m+"puntoLeche="+String((L1+L2)/2)+"\npuntoAvena="+String((A1+A2)/2)+"\n");
+simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=9504,tolerance=1e-8,simflags="-overrideFile=caso.txt"); getErrorString();

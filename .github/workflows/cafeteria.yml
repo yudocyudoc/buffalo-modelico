@@ -1,0 +1,31 @@
+name: Cafeteria en OpenModelica
+on:
+  workflow_dispatch:
+  push:
+    branches: [custodio-01-sin-leche, main]
+    paths: ['casos/custodio-01/Cafeteria/**','.github/workflows/cafeteria.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar OpenModelica y bibliotecas
+        run: |
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends omc omedit omplot xvfb xdotool imagemagick openbox fonts-dejavu > /tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }
+          omc casos/custodio-01/Cafeteria/instalar.mos
+      - name: Correr la prueba
+        run: |
+          cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria
+          omc correr.mos > salida.txt 2>&1 || true
+          tail -c 60000 salida.txt; mkdir -p "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
+          cp -f salida.txt medidas.txt resultados.md "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida/" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cafeteria
+          path: casos/custodio-01/Cafeteria/corrida

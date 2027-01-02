@@ -1,0 +1,5 @@
+// Una sola vez: omc instalar.mos
+updatePackageIndex(); getErrorString();
+installPackage(Modelica,"4.0.0",exactMatch=false); getErrorString();
+installPackage(SystemDynamics,"2.1.2",exactMatch=false); getErrorString();
+getAvailablePackageVersions(Modelica,"4.0.0");
