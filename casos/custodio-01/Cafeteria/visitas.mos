@@ -1,0 +1,5 @@
+// ¿Por qué entra menos gente desde noviembre?  omc visitas.mos
+loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
+r:=simulate(Cafeteria.Visitas.Investigar,stopTime=1,numberOfIntervals=1); r.messages; r.timeFrontend; r.timeCompile; r.timeSimulation; getErrorString();
+r:=simulate(Cafeteria.Visitas.Semanas,stopTime=396,numberOfIntervals=1584); r.messages; getErrorString();
+readFile("visitas.md");

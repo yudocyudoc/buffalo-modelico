@@ -4,7 +4,7 @@ Cafetería sintética de SDSC consultada solo por la API del custodio. Enero de 
 
 **Pregunta:** ¿qué le pasa a este negocio y qué conviene hacer?
 
-**Respuesta corta:** compraban leche de más, se echaba a perder y eso los dejaba sin leche un día de cada tres. Bajar el tope de compra lo corrigió: la venta por persona que entra subió 17 % [11, 23]. Sigue sin explicación por qué entra menos gente desde noviembre.
+**Respuesta corta:** compraban leche de más, se echaba a perder y eso los dejaba sin leche un día de cada tres. Bajar el tope de compra lo corrigió: la venta por persona que entra subió 17 % [11, 23]. Sigue sin explicación por qué entra menos gente que hace un año.
 
 ![Leche al cierre y venta diaria](resultados/leche.png)
 
@@ -64,7 +64,7 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 
 ## Qué queda abierto
 
-- **Cada vez entra menos gente.** Sin lluvia, festivos ni día de la semana, noviembre queda 13 % (±8) abajo de enero y diciembre 22 % (±7). La leche no lo explica: faltó igual todo el año, y en los 28 días la entrada no subió. No hay conteo histórico de peatones, así que no se sabe si pasa menos gente o si entra menos de la que pasa.
+- **Entra menos gente:** cerca de 15 % menos que hace un año, sobre todo por la tarde. No se sabe por qué, ni si empezó en octubre o venía bajando todo el año. Ver [VISITAS.md](Cafeteria/VISITAS.md). Aquí se decía que la leche no lo explica porque faltó igual todo el año; esa razón no alcanza para descartarla.
 - **El café y la avena.** La API mueve todos los insumos juntos. El café llegó a cero dos días y la avena 12. En un negocio real se cambiaría solo la leche y la avena.
 - **Un solo negocio, 27 días, contra su propio pasado.** No hay un gemelo sin el cambio.
 

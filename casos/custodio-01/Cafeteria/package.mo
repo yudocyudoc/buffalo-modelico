@@ -645,5 +645,256 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     end when;
     annotation(preferredView="diagram",Diagram(coordinateSystem(extent={{-180,-140},{180,90}})));
   end CafeRegistrado;
+  package Visitas "¿Por qué entra menos gente desde noviembre? Lee visitas.txt, compara explicaciones y escribe visitas.md"
+    constant Integer K=14 "constante, seis días de semana, festivo, llueve, cuánto llueve, cuatro del avance del mes";
+    constant Integer corte=301 "28 de octubre de 2024";
+
+    function leer
+      input String archivo; input Integer n; input Integer c; output Real T[n,c];
+    protected
+      String L; Integer i; Real v;
+    algorithm
+      for f in 1:n loop
+        L:=Modelica.Utilities.Streams.readLine(archivo,f+2);
+        i:=1;
+        for j in 1:c loop
+          (v,i):=Modelica.Utilities.Strings.scanReal(L,i);
+          T[f,j]:=v;
+        end for;
+      end for;
+    end leer;
+
+    function calendario "Lo que se espera de un día por su fecha y su lluvia"
+      input Real T[:,:]; output Real X[size(T,1),14];
+    protected
+      Real a;
+      constant Real p=6.283185307179586;
+    algorithm
+      X:=zeros(size(T,1),14);
+      for f in 1:size(T,1) loop
+        X[f,1]:=1;
+        for d in 1:6 loop X[f,1+d]:=if abs(T[f,2]-d)<0.5 then 1 else 0; end for;
+        X[f,8]:=T[f,3];
+        X[f,9]:=if T[f,4]>=1 then 1 else 0;
+        X[f,10]:=if T[f,4]>=1 then log(1+T[f,4]) else 0;
+        a:=p*T[f,6];
+        X[f,11]:=cos(a); X[f,12]:=sin(a); X[f,13]:=cos(2*a); X[f,14]:=sin(2*a);
+      end for;
+    end calendario;
+
+    function ajusta "Mínimos cuadrados con errores que respetan que los días de una semana se parecen"
+      input Real X[:,:]; input Real y[size(X,1)]; input Boolean usa[size(X,1)];
+      output Real b[size(X,2)]; output Real ee[size(X,2)]; output Real rss; output Integer n; output Real u[size(X,1)];
+    protected
+      Integer k=size(X,2); Integer S=div(size(X,1)-1,7)+1;
+      Real A[size(X,2),size(X,2)]; Real I[size(X,2),size(X,2)]; Real c[size(X,2)]; Real G[div(size(X,1)-1,7)+1,size(X,2)]; Real V[size(X,2),size(X,2)]; Integer s; Integer g; Boolean hay[div(size(X,1)-1,7)+1];
+    algorithm
+      A:=zeros(k,k); c:=zeros(k); G:=zeros(S,k); n:=0; rss:=0; hay:=fill(false,S);
+      for f in 1:size(X,1) loop
+        if usa[f] then
+          n:=n+1;
+          for i in 1:k loop
+            if X[f,i]<>0 then
+              c[i]:=c[i]+X[f,i]*y[f];
+              for j in 1:k loop A[i,j]:=A[i,j]+X[f,i]*X[f,j]; end for;
+            end if;
+          end for;
+        end if;
+      end for;
+      // lo que no ocurre en los días elegidos no cuenta
+      for i in 1:k loop if A[i,i]<=0 then A[i,i]:=1; end if; end for;
+      I:=Modelica.Math.Matrices.inv(A); b:=I*c; u:=y-X*b;
+      for f in 1:size(X,1) loop
+        if usa[f] then
+          rss:=rss+u[f]^2; s:=div(f-1,7)+1; hay[s]:=true;
+          for i in 1:k loop G[s,i]:=G[s,i]+X[f,i]*u[f]; end for;
+        end if;
+      end for;
+      g:=0; for i in 1:S loop if hay[i] then g:=g+1; end if; end for;
+      V:=I*(transpose(G)*G)*I*(g/max(1,g-1));
+      for i in 1:k loop ee[i]:=sqrt(max(0,V[i,i])); end for;
+    end ajusta;
+
+    function pct "cambio en % con dos errores estándar"
+      input Real b; input Real e; output String s;
+    protected
+      Real a; Real h;
+    algorithm
+      a:=100*(exp(b)-1); h:=100*exp(b)*2*e;
+      s:=(if a>=0 then "+" else "")+String(a,format=".1f")+" (±"+String(h,format=".1f")+")";
+    end pct;
+
+    function junta "pone las columnas de B a la derecha de A"
+      input Real A[:,:]; input Real B[:,:]; output Real C[size(A,1),size(A,2)+size(B,2)];
+    algorithm
+      for f in 1:size(A,1) loop
+        for j in 1:size(A,2) loop C[f,j]:=A[f,j]; end for;
+        for j in 1:size(B,2) loop C[f,size(A,2)+j]:=B[f,j]; end for;
+      end for;
+    end junta;
+
+    function una "una sola columna"
+      input Real x[:]; output Real C[size(x,1),1];
+    algorithm
+      for f in 1:size(x,1) loop C[f,1]:=x[f]; end for;
+    end una;
+
+    function tramo "1 en los días desde a hasta b, contados desde 0"
+      input Integer n; input Integer a; input Integer b; output Real x[n];
+    algorithm
+      for f in 1:n loop x[f]:=if f-1>=a and f-1<=b then 1 else 0; end for;
+    end tramo;
+
+    function pon
+      input String t; input String f;
+    algorithm
+      Modelica.Utilities.Streams.print(t,f);
+    end pon;
+
+    function investigar
+      input String datos; input String salida; input String semanas; input Integer N; output Boolean ok;
+    protected
+      Real T[N,30]; Real X[N,14]; Real y[N]; Real z[N]; Boolean todo[N]; Boolean antes[N]; Boolean lab[N]; Boolean sel[N]; Boolean lleva[N]; String m; Real eeEnero;
+      Real P[N,3]; Real b17[17]; Real e17[17]; Real b18[18]; Real e18[18]; Real b14[14]; Real e14[14]; Real b15[15]; Real e15[15]; Real b16[16]; Real e16[16]; Real rss; Real r0; Real r1; Real rmin; Integer n; Real u[N]; Real x1[N]; Real x2[N];
+      Integer mejor; Real perfil[N]; Real infla; Integer lo; Integer hi; Real mu; Real sd; Real a; Real c; Real W[57]; Integer nw[57]; Integer racha; Integer peor; Real minimo; Real maximo; Real B[57,2];
+      constant String F[4]={"7 a 10 h","10 a 13 h","13 a 16 h","16 a 20 h"};
+      constant Real tau[5]={15,30,60,120,240};
+    algorithm
+      Modelica.Utilities.Files.removeFile(salida); Modelica.Utilities.Files.removeFile(semanas);
+      T:=leer(datos,N,30); X:=calendario(T); todo:=fill(true,N);
+      for f in 1:N loop y[f]:=log(T[f,7]); antes[f]:=f-1<corte; lab[f]:=T[f,2]<5.5; end for;
+      P:=junta(junta(una(tramo(N,corte,349)),una(tramo(N,350,371))),una(tramo(N,372,395)));
+      pon("# Visitas\n\nTodo contra lo que se espera por día de la semana, festivo, lluvia y avance del mes. Entre paréntesis, dos errores estándar, agrupando por semana.\n\n| | 28 oct a 15 dic | 16 dic a 6 ene | 7 a 30 ene |\n| --- | --- | --- | --- |",salida);
+      (b17,e17,r0,n,u):=ajusta(junta(X,P),y,todo);
+      eeEnero:=e17[17];
+      pon("| Entradas, sensor, % | "+pct(b17[15],e17[15])+" | "+pct(b17[16],e17[16])+" | "+pct(b17[17],e17[17])+" |",salida);
+      for f in 1:N loop z[f]:=log(T[f,14]); x1[f]:=1-T[f,16]; end for;
+      (b18,e18,rss,n,u):=ajusta(junta(junta(X,una(x1)),P),z,todo);
+      pon("| Folios, caja, % (descontando la falta de leche) | "+pct(b18[16],e18[16])+" | "+pct(b18[17],e18[17])+" | "+pct(b18[18],e18[18])+" |",salida);
+      for f in 1:N loop z[f]:=log(T[f,15]); end for;
+      (b18,e18,rss,n,u):=ajusta(junta(junta(X,una(x1)),P),z,todo);
+      pon("| Sentados, salón, % (descontando la falta de leche) | "+pct(b18[16],e18[16])+" | "+pct(b18[17],e18[17])+" | "+pct(b18[18],e18[18])+" |",salida);
+      for h in 1:4 loop
+        for f in 1:N loop z[f]:=log(T[f,7+h]+0.5); end for;
+        for f in 1:N loop sel[f]:=lab[f]; end for;
+        (b17,e17,rss,n,u):=ajusta(junta(X,P),z,sel);
+        pon("| Entradas de "+F[h]+", lunes a sábado, % | "+pct(b17[15],e17[15])+" | "+pct(b17[16],e17[16])+" | "+pct(b17[17],e17[17])+" |",salida);
+      end for;
+
+      pon("\n## ¿Cuándo empieza y qué forma tiene?\n",salida);
+      (b14,e14,r0,n,u):=ajusta(X,y,todo);
+      rmin:=1e9; mejor:=0;
+      for s in 60:380 loop
+        (b15,e15,rss,n,u):=ajusta(junta(X,una(tramo(N,s,395))),y,todo); perfil[s]:=rss;
+        if rss<rmin then rmin:=rss; mejor:=s; b18[1]:=b15[15]; e18[1]:=e15[15]; end if;
+      end for;
+      infla:=max(1,e18[1]^2/(rmin/(n-15)*1/(mejor*(396-mejor)/396)));
+      lo:=mejor; hi:=mejor;
+      for s in 60:380 loop if (perfil[s]/rmin-1)*(n-15)<3.84*infla then lo:=min(lo,s); hi:=max(hi,s); end if; end for;
+      pon("Escalón: empieza el día "+String(mejor)+" (0 es el 1 de enero de 2024; 301, el 28 de octubre), entre "+String(lo)+" y "+String(hi)+". Tamaño "+pct(b18[1],e18[1])+" %. Las semanas inflan la varianza "+String(infla,format=".1f")+" veces.\n\n| Forma | Explica de lo que el calendario no explica, % |\n| --- | --- |\n| Escalón que dura hasta hoy | "+String(100*(1-rmin/r0),format=".1f")+" |",salida);
+      r1:=1e9; for s in 60:300 loop for f in 1:N loop x1[f]:=max(0,f-1-s)/100; end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,todo); if rss<r1 then r1:=rss; lo:=s; end if; end for;
+      pon("| Rampa desde el día "+String(lo)+" | "+String(100*(1-r1/r0),format=".1f")+" |",salida);
+      for f in 1:N loop x1[f]:=(f-1)/365; end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,todo);
+      pon("| Baja pareja todo el año | "+String(100*(1-rss/r0),format=".1f")+" |",salida);
+      for i in 1:5 loop for f in 1:N loop x1[f]:=1-exp(-(f-1)/tau[i]); end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,todo);
+        pon("| Desgaste constante desde enero, con memoria de "+String(integer(tau[i]))+" días | "+String(100*(1-rss/r0),format=".1f")+" (cambio "+pct(b15[15],e15[15])+" %) |",salida); end for;
+      for f in 1:N loop x1[f]:=(f-1)/365; end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,antes);
+      pon("\nDe enero a octubre, sin contar lo que sigue, la tendencia es "+pct(b15[15],e15[15])+" % por año.",salida);
+      (b16,e16,rss,n,u):=ajusta(junta(junta(X,una(x1)),una(tramo(N,corte,395))),y,todo);
+      pon("Las dos juntas en los 13 meses: baja pareja "+pct(b16[15],e16[15])+" % por año y, además, escalón el 28 de octubre "+pct(b16[16],e16[16])+" %. Explican "+String(100*(1-rss/r0),format=".1f")+" %.",salida);
+
+      pon("\n## ¿Puede ser una racha?\n",salida);
+      (b14,e14,rss,n,u):=ajusta(X,y,antes); W:=zeros(57); nw:=fill(0,57);
+      for f in 1:N loop W[div(f-1,7)+1]:=W[div(f-1,7)+1]+u[f]; nw[div(f-1,7)+1]:=nw[div(f-1,7)+1]+1; end for;
+      for s in 1:57 loop W[s]:=W[s]/nw[s]; end for;
+      racha:=0; peor:=0; for s in 1:43 loop if W[s]<0 then racha:=racha+1; peor:=max(peor,racha); else racha:=0; end if; end for;
+      minimo:=1e9; maximo:=-1e9; for s in 1:37 loop a:=sum(W[s:s+6])/7; minimo:=min(minimo,a); maximo:=max(maximo,a); end for;
+      racha:=0; for s in 44:57 loop if W[s]<0 then racha:=racha+1; end if; end for;
+      pon("Siete semanas seguidas, promedio contra lo esperado. De enero a octubre: de "+String(100*(exp(minimo)-1),format=".1f")+" a "+String(100*(exp(maximo)-1),format=".1f")+" %. Del 28 de octubre al 15 de diciembre: "+String(100*(exp(sum(W[44:50])/7)-1),format=".1f")+" %.\nRacha más larga por debajo de lo esperado antes: "+String(peor)+" semanas. Desde el 28 de octubre: "+String(racha)+" de 14 semanas por debajo.",salida);
+
+      pon("\n## Explicaciones rivales\n",salida);
+      for f in 1:N loop x1[f]:=(T[f,5]-24)/10; x2[f]:=x1[f]^2; end for;
+      (b16,e16,rss,n,u):=ajusta(junta(junta(X,una(x1)),una(x2)),y,antes); a:=0; c:=0;
+      for f in 302:350 loop a:=a+(b16[15]*x1[f]+b16[16]*x2[f])/49; end for; for f in 1:301 loop c:=c+(b16[15]*x1[f]+b16[16]*x2[f])/301; end for;
+      pon("- Temperatura: por lo visto de enero a octubre, la de noviembre cambiaría las entradas "+String(100*(exp(a-c)-1),format=".1f")+" %.",salida);
+      for f in 1:N loop sel[f]:=(f-1>=6 and f-1<=29) or f-1>=372; end for; x2:=tramo(N,372,395);
+      (b15,e15,rss,n,u):=ajusta(junta(X,una(x2)),y,sel);
+      pon("- Temporada: 7 a 30 de enero de 2025 contra 7 a 30 de enero de 2024, "+pct(b15[15],e15[15])+" %.",salida);
+      for h in 1:4 loop
+        for f in 1:N loop z[f]:=log(T[f,7+h]+0.5); x1[f]:=(f-1)/365; end for;
+        for f in 1:N loop lleva[f]:=sel[f] and lab[f]; end for;
+        (b15,e15,rss,n,u):=ajusta(junta(X,una(x2)),z,lleva); m:="  - "+F[h]+": enero contra enero "+pct(b15[15],e15[15])+" %";
+        for f in 1:N loop lleva[f]:=antes[f] and lab[f]; end for;
+        (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),z,lleva); m:=m+"; tendencia de enero a octubre "+pct(b15[15],e15[15])+" % por año";
+        for f in 1:N loop lleva[f]:=lab[f] and f-1>=corte and (f-1<=349 or f-1>=372); end for;
+        (b15,e15,rss,n,u):=ajusta(junta(X,una(x2)),z,lleva); m:=m+"; enero de 2025 contra noviembre "+pct(b15[15],e15[15])+" %";
+        pon(m,salida);
+      end for;
+      for f in 1:N loop z[f]:=log(T[f,11]+0.5)-log(T[f,8]+0.5); lleva[f]:=sel[f] and lab[f]; end for;
+      (b15,e15,rss,n,u):=ajusta(junta(X,una(x2)),z,lleva);
+      pon("  - la tarde contra la mañana, enero contra enero: "+pct(b15[15],e15[15])+" %",salida);
+      for f in 1:N loop x1[f]:=1-T[f,16]; end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,antes);
+      pon("- Ese mismo día sin leche: "+pct(b15[15],e15[15])+" % de entradas.",salida);
+      pon("- ¿La leche pega distinto según la hora? Antes del 28 de octubre:",salida);
+      for h in 1:4 loop
+        a:=0; c:=0; mu:=0; sd:=0; r0:=0; r1:=0;
+        for f in 1:N loop
+          if antes[f] then
+            if T[f,16]>0.5 then a:=a+T[f,26+h]; c:=c+T[f,22+h]; mu:=mu+T[f,18+h]; sd:=sd+T[f,7+h]; else r0:=r0+T[f,18+h]; r1:=r1+T[f,7+h]; end if;
+          end if;
+        end for;
+        pon("  - "+F[h]+": "+String(100*a/c,format=".1f")+" % de las piezas lleva leche; folios por cada 100 que entran, "+String(100*mu/sd,format=".1f")+" con leche y "+String(100*r0/r1,format=".1f")+" sin leche",salida);
+      end for;
+      pon("- Operación de las cuatro semanas anteriores (fila por cada 100 que entran, mesas llenas, días sin leche):",salida);
+      for h in 1:3 loop
+        x1:=zeros(N); mu:=0; sd:=0;
+        for f in 29:N loop a:=0; c:=0; for g in f-28:f-1 loop a:=a+(if h==1 then T[g,12] elseif h==2 then T[g,13] else 1-T[g,16]); c:=c+(if h==1 then T[g,7] else 1); end for; x1[f]:=a/c; end for;
+        for f in 29:301 loop mu:=mu+x1[f]/273; end for; for f in 29:301 loop sd:=sd+(x1[f]-mu)^2/272; end for; sd:=sqrt(sd);
+        for f in 1:N loop x1[f]:=if f>=29 then (x1[f]-mu)/sd else 0; sel[f]:=f>=29 and f<=301; end for;
+        (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,sel); a:=0; for f in 302:350 loop a:=a+x1[f]/49; end for;
+        pon("  - "+(if h==1 then "fila" elseif h==2 then "mesas llenas" else "días sin leche")+": una desviación más, "+pct(b15[15],e15[15])+" % de entradas; en noviembre estaba a "+String(a,format=".1f")+" desviaciones, explicaría "+String(100*(exp(a*b15[15])-1),format=".1f")+" %",salida);
+      end for;
+      a:=0; c:=0; mu:=0; sd:=0; r0:=0; n:=0;
+      for f in 367:394 loop if lab[f] then n:=n+1; a:=a+log(T[f,17]); c:=c+y[f]; end if; end for; a:=a/n; c:=c/n;
+      for f in 367:394 loop if lab[f] then mu:=mu+(log(T[f,17])-a)^2; sd:=sd+(y[f]-c)^2; r0:=r0+(log(T[f,17])-a)*(y[f]-c); end if; end for;
+      pon("- Calle, 1 a 28 de enero de 2025, lunes a sábado: los peatones varían "+String(100*sqrt(mu/(n-1)),format=".1f")+" % de un día a otro y las entradas "+String(100*sqrt(sd/(n-1)),format=".1f")+" %; correlación "+String(r0/sqrt(mu*sd),format=".2f")+" en "+String(n)+" días. Antes de enero no hay conteo.",salida);
+
+      pon("\n## ¿Qué haría falta ver?\n\nSi la falta de leche hubiera ido gastando la clientela, con leche debería regresar. Días con leche para que el regreso supere el error de comparar cuatro semanas con otras cuatro:\n",salida);
+      for i in 3:5 loop
+        for f in 1:N loop x1[f]:=1-exp(-(f-1)/tau[i]); end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,todo);
+        a:=-b15[15]*(1-exp(-369/tau[i])); c:=2*sqrt(2)*eeEnero; 
+        pon("- Memoria de "+String(integer(tau[i]))+" días: del 5 al 30 de enero habría regresado "+String(100*(exp(a*(1-tau[i]/26*(1-exp(-26/tau[i]))))-1),format=".1f")+" %, y el error es "+String(100*(exp(c)-1),format=".1f")+" %. Se vería hacia el día "+(if a>c then String(integer(-tau[i]*log(1-c/a))+14) else "nunca")+".",salida);
+      end for;
+
+      // por semana, para graficar en OMPlot
+      B:=zeros(57,2);
+      for h in 1:2 loop
+        for f in 1:N loop z[f]:=log(T[f,if h==1 then 8 else 11]+0.5); sel[f]:=antes[f] and lab[f]; end for;
+        (b14,e14,rss,n,u):=ajusta(X,z,sel);
+        for s in 1:57 loop c:=0; for f in 7*s-6:min(N,7*s) loop if lab[f] then B[s,h]:=B[s,h]+u[f]; c:=c+1; end if; end for; B[s,h]:=if c>0 then B[s,h]/c else B[s-1,h]; end for;
+      end for;
+      pon("#1\ndouble semanas(57,4)",semanas);
+      for s in 1:57 loop pon(String(7*(s-1))+" "+String(100*exp(W[s]),format=".3f")+" "+String(100*exp(B[s,1]),format=".3f")+" "+String(100*exp(B[s,2]),format=".3f"),semanas); end for;
+      ok:=true;
+    end investigar;
+
+    model Investigar "Corre investigar ya compilado: omc no compila las funciones que se llaman desde un guion"
+      parameter String datos="visitas.txt" annotation(Evaluate=false);
+      parameter Integer dias=396 annotation(Evaluate=false);
+      Boolean listo(start=false,fixed=true);
+    algorithm
+      when terminal() then
+        listo:=investigar(datos,"visitas.md","semanas.txt",dias);
+      end when;
+    end Investigar;
+
+    model Semanas "Entradas de cada semana contra lo esperado, para graficar"
+      Modelica.Blocks.Sources.CombiTimeTable t(tableOnFile=true,tableName="semanas",fileName="semanas.txt",columns=2:4,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint);
+      Real todo_el_dia=t.y[1] "%";
+      Real manana=t.y[2] "%, 7 a 10 h";
+      Real tarde=t.y[3] "%, 16 a 20 h";
+      Real lo_esperado=100;
+    end Semanas;
+  end Visitas;
   annotation(uses(Modelica(version="4.0.0"),SystemDynamics(version="2.1.2")));
 end Cafeteria;

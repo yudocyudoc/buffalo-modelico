@@ -50,6 +50,10 @@ El café tiene entonces su propia salida, `sinVender`. Con `cafe.fijo.porDia=0` 
 
 Las reglas de pedido casi no cambian: menos de 13 MXN por día en cualquiera. Detalle en [cafe_medidas.md](corrida/cafe_medidas.md), [cafe_balance.md](corrida/cafe_balance.md) y [cafe_modelo.md](corrida/cafe_modelo.md).
 
+## ¿Por qué entra menos gente?
+
+Ver [VISITAS.md](VISITAS.md): entra cerca de 15 % menos que hace un año, los registros no distinguen la causa, y ahí está qué haría falta observar.
+
 ## El negocio
 
 ![Diagrama de Negocio en OMEdit](corrida/diagrama_negocio.png)
@@ -106,9 +110,10 @@ $omc = "$env:OPENMODELICAHOME\bin\omc.exe"
 & $omc cafe.mos        # el café: explicaciones rivales y comparación con la referencia
 & $omc balance.mos     # el café alimentado solo con registros
 & $omc correr.mos      # mide, simula y escribe resultados.md; va al final porque de aquí salen las gráficas
+& $omc visitas.mos     # por qué entra menos gente
 & $omc graficas.mos    # abre las gráficas en OMPlot
 ```
 
 O abrir `package.mo` en OMEdit y ver `Insumo` y `Negocio`. Ahí los parámetros valen −1 hasta que se corre `Medir`; por eso la prueba completa va por `correr.mos`.
 
-`datos.txt` y `cafe.txt` son las tablas que leen los modelos. `datos.sh` y `cafe.sh` arman las tablas desde `../evidencia/` con `jq` y `awk`: juntan y suman por día, nada más.
+`datos.txt`, `cafe.txt` y `visitas.txt` son las tablas que leen los modelos. `datos.sh`, `cafe.sh` y `visitas.sh` arman las tablas desde `../evidencia/` con `jq` y `awk`: juntan y suman por día, nada más.
