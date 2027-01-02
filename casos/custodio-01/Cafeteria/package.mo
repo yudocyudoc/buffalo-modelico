@@ -580,5 +580,70 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       end if;
     end for;
   end reporteCafe;
+  model CafeRegistrado "El nivel de café con lo recibido y lo preparado según los registros, sin ninguna decisión del modelo"
+    parameter Real dosis=-1 "kg por bebida" annotation(Evaluate=false);
+    parameter Real porDia=0 "kg por día abierto, se venda o no" annotation(Evaluate=false);
+    parameter Real cafe0=0 "kg al abrir el primer día" annotation(Evaluate=false);
+    Modelica.Blocks.Sources.CombiTimeTable registros(tableOnFile=true,tableName="cafe",fileName=Modelica.Utilities.Files.loadResource("modelica://Cafeteria/cafe.txt"),columns=2:20,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint) "un renglón por día" annotation(Placement(transformation(extent={{-170,-80},{-140,-50}})));
+    Modelica.Blocks.Sources.Pulse abierto(amplitude=1/cierre,width=100*cierre,period=1) "1 al día, repartido en el horario" annotation(Placement(transformation(extent={{-170,-120},{-150,-100}})));
+    Modelica.Blocks.Math.Sum bebidas(nin=8) "preparadas ese día" annotation(Placement(transformation(extent={{-60,-75},{-40,-55}})));
+    Modelica.Blocks.Math.Gain porBebida(k=dosis) annotation(Placement(transformation(extent={{-20,-75},{0,-55}})));
+    Modelica.Blocks.Sources.Constant fijo(k=porDia) annotation(Placement(transformation(extent={{20,-130},{40,-110}})));
+    Modelica.Blocks.Math.Product llega annotation(Placement(transformation(extent={{-10,-10},{10,10}},rotation=90,origin={-110,-28})));
+    Modelica.Blocks.Math.Product gasta annotation(Placement(transformation(extent={{20,-80},{40,-60}})));
+    Modelica.Blocks.Math.Product pierde annotation(Placement(transformation(extent={{70,-120},{90,-100}})));
+    SystemDynamics.Sources.Source proveedor annotation(Placement(transformation(extent={{-170,20},{-150,40}})));
+    SystemDynamics.Rates.Rate_1 recepcion annotation(Placement(transformation(extent={{-130,10},{-90,50}})));
+    SystemDynamics.Levels.Level2b existencia(x0=cafe0) annotation(Placement(transformation(extent={{-50,0},{10,60}})));
+    SystemDynamics.Rates.Rate_1 uso annotation(Placement(transformation(extent={{40,40},{80,80}})));
+    SystemDynamics.Rates.Rate_1 sinVender annotation(Placement(transformation(extent={{90,-15},{130,25}})));
+    SystemDynamics.Sources.Sink enBebidas annotation(Placement(transformation(extent={{150,50},{170,70}})));
+    SystemDynamics.Sources.Sink sinCobrar annotation(Placement(transformation(extent={{150,-5},{170,15}})));
+    Real cafe_registro(start=15.2,fixed=true) "kg al cerrar; si no contaron, repite el anterior";
+    Real cafe_modelo(start=0,fixed=true) "kg al cerrar";
+    Real suma[13](each start=0,each fixed=true) "kg, modelo menos conteo, por mes";
+    Real noches[13](each start=0,each fixed=true);
+    Real absoluto(start=0,fixed=true);
+    Real peor(start=0,fixed=true);
+  protected
+    Integer dia(start=-1,fixed=true);
+    Integer mes(start=1,fixed=true);
+    constant Integer inicia[13]={31,60,91,121,152,182,213,244,274,305,335,366,397};
+  equation
+    connect(proveedor.MassInPort1,recepcion.y) annotation(Line(points={{-149,30},{-120,30}},color={95,0,191}));
+    connect(recepcion.y1,existencia.u1) annotation(Line(points={{-100,30},{-53,30}},color={95,0,191}));
+    connect(uso.y,existencia.u2) annotation(Line(points={{50,60},{26,60},{26,42},{13,42}},color={95,0,191}));
+    connect(uso.y1,enBebidas.MassInPort1) annotation(Line(points={{70,60},{149,60}},color={95,0,191}));
+    connect(sinVender.y,existencia.u3) annotation(Line(points={{100,5},{26,5},{26,18},{13,18}},color={95,0,191}));
+    connect(sinVender.y1,sinCobrar.MassInPort1) annotation(Line(points={{120,5},{149,5}},color={95,0,191}));
+    connect(registros.y[18],llega.u1) annotation(Line(points={{-138.5,-65},{-116,-65},{-116,-40}},color={0,0,127}));
+    connect(abierto.y,llega.u2) annotation(Line(points={{-149,-110},{-104,-110},{-104,-40}},color={170,110,0}));
+    connect(llega.y,recepcion.u) annotation(Line(points={{-110,-17},{-110,9}},color={0,0,127}));
+    connect(registros.y[1:8],bebidas.u) annotation(Line(points={{-138.5,-65},{-62,-65}},color={0,0,127}));
+    connect(bebidas.y,porBebida.u) annotation(Line(points={{-39,-65},{-22,-65}},color={0,0,127}));
+    connect(porBebida.y,gasta.u1) annotation(Line(points={{1,-65},{8,-65},{8,-64},{18,-64}},color={0,0,127}));
+    connect(abierto.y,gasta.u2) annotation(Line(points={{-149,-110},{8,-110},{8,-76},{18,-76}},color={170,110,0}));
+    connect(gasta.y,uso.u) annotation(Line(points={{41,-70},{60,-70},{60,39}},color={0,0,127}));
+    connect(abierto.y,pierde.u1) annotation(Line(points={{-149,-110},{8,-110},{8,-104},{68,-104}},color={170,110,0}));
+    connect(fijo.y,pierde.u2) annotation(Line(points={{41,-120},{54,-120},{54,-116},{68,-116}},color={0,0,127}));
+    connect(pierde.y,sinVender.u) annotation(Line(points={{91,-110},{110,-110},{110,-16}},color={0,0,127}));
+  algorithm
+    when sample(0.9,1) then
+      dia:=pre(dia)+1;
+      mes:=pre(mes);
+      if dia>=inicia[mes] then mes:=mes+1; end if;
+      suma:=pre(suma);
+      noches:=pre(noches);
+      cafe_modelo:=existencia.level;
+      if registros.y[17]>=0 then
+        cafe_registro:=registros.y[17];
+        suma[mes]:=suma[mes]+existencia.level-registros.y[17];
+        noches[mes]:=noches[mes]+1;
+        absoluto:=pre(absoluto)+abs(existencia.level-registros.y[17]);
+        peor:=max(pre(peor),abs(existencia.level-registros.y[17]));
+      end if;
+    end when;
+    annotation(preferredView="diagram",Diagram(coordinateSystem(extent={{-180,-140},{180,90}})));
+  end CafeRegistrado;
   annotation(uses(Modelica(version="4.0.0"),SystemDynamics(version="2.1.2")));
 end Cafeteria;
