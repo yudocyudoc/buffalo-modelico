@@ -233,7 +233,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
 
   model Medir "Saca los parámetros de los registros, de enero a junio de 2024, y los escribe en medidas.txt"
     parameter Integer hasta=182 "días";
-    Modelica.Blocks.Sources.CombiTimeTable r(tableOnFile=true,tableName="datos",fileName=Modelica.Utilities.Files.loadResource("modelica://Cafeteria/datos.txt"),columns=2:22,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments);
+    Modelica.Blocks.Sources.CombiTimeTable r(tableOnFile=true,tableName="datos",fileName=Modelica.Utilities.Files.loadResource("modelica://Cafeteria/datos.txt"),columns=2:22,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint);
     Real quiere[4] "por persona que entra: con leche, con avena, café solo, comida";
     Real precio[4] "MXN";
     Real porBebida[4] "leche L, avena L, café kg, vasos";

@@ -49,6 +49,6 @@ for i in 1:6 loop
 end for;
 writeFile("resultados.md",t); print(t); getErrorString();
 
-// 5. Deja lista la corrida que se grafica: la historia y el cambio de enero
+// 5. Deja lista la corrida que se grafica: 2024 y el cambio de enero
 writeFile("caso.txt",m+"puntoLeche="+String((L1+L2)/2)+"\npuntoAvena="+String((A1+A2)/2)+"\n");
 simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=9504,tolerance=1e-8,simflags="-overrideFile=caso.txt"); getErrorString();

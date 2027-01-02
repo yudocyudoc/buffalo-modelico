@@ -9,6 +9,6 @@ for par in "insumo 263" "negocio 311"; do set -- $par
 done
 kill %1; sleep 2
 cd /tmp/Cafeteria
-for q in 1 2 3; do printf $q > cual.txt; omc graficas.mos; sleep 7
-  w=$(xdotool search --onlyvisible --name "OMPlot" | tail -1); xdotool windowsize $w 1300 560; sleep 2; import -window $w "$D/grafica$q.png"; pkill -f OMPlot; sleep 1
+for q in 1 2 3; do grep "^plot" graficas.mos | sed -n ${q}p > una.mos; omc una.mos; sleep 8
+  w=$(xdotool search --onlyvisible --name "OMPlot" | tail -1); xdotool windowsize $w 1300 560; sleep 2; import -window $w "$D/grafica$q.png"; killall OMPlot; sleep 2
 done
