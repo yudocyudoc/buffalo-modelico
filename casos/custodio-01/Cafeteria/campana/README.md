@@ -1,4 +1,33 @@
-# Campaña 01 · Primer hito: evidencia y balance de pan
+# Campaña 01 · Expediente completo para revisión independiente
+
+**Estado: ejercicio de modelado, transferencia matemática y entrega de escenarios cerrado para revisión.** Cafetería sintética, 28 días, promoción de americano y pan al 30 % de descuento. No se ejecutó una campaña en SDSC ni se gastaron avances.
+
+## Ruta de revisión (Claudio)
+
+| Etapa | Documentación y artefactos |
+|---|---|
+| 1. Planteamiento y reglas | [Planteamiento experimental v0.3](docs/Buffalo_01_Planteamiento_experimental_v0.3.md) · [Protocolo datos/API v0.3](docs/Buffalo_02_Protocolo_datos_API_v0.3.md) · [OpenModelica y contrato v0.3](docs/Buffalo_03_OpenModelica_contrato_matematico_v0.3.md) |
+| 2. Investigación y evidencia | [Evidencia comercial](docs/EVIDENCIA_COMERCIAL.md) · [Investigación SD y Shell](docs/deep-research-report_sd_shell.md) · [registros autorizados](../../evidencia/) · [resumen de evidencia](evidencia_resumen.json) |
+| 3. Modelo y contraste | [modelo operativo](modelos/Operativa.mo) · [especificación](OPERATIVA.md) · [resultados originales](RESULTADOS_OPERATIVA.md) · [pruebas](pruebas/) |
+| 4. Revisión y entrega física | [Revisión de Neon y correcciones](REVISION_NEON.md) · [resultados verificados](revision_neon_resumen.json) · [exportación](exportar_operativa.py) · [CI 53289103243](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53289103243) |
+| 5. Contrato matemático | [Adaptador P0 e informe](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/docs/ADAPTADOR_P0_CAMPANA.md) · [código del adaptador](https://github.com/yudocyudoc/buffalo-lab/tree/f8afcb6f2ded9db407c9affb1c975b0a688971e3/prototipos/transferencia_campana) · [núcleo v1.2 intacto](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/prototipos/contratacion/decidir.py) |
+| 6. Ejecución final y comparación | [Experimento del dueño sintético: J, G, D, delta y argmax J](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/docs/EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md) · [prueba reproducible](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/tests/test_transferencia_campana.py) |
+| 7. Producto final | [Informe de escenarios para el dueño](INFORME_ESCENARIOS_DUENO.md) |
+
+### Reproducción y archivos originales
+
+- Modelo y workflow congelados en [a722e831](https://github.com/yudocyudoc/buffalo-modelico/tree/a722e8315461d80634752ae6d96cdeb5026f27c2/casos/custodio-01/Cafeteria/campana), [workflow de GitHub Actions](https://github.com/yudocyudoc/buffalo-modelico/blob/a722e8315461d80634752ae6d96cdeb5026f27c2/.github/workflows/campana.yml). Se preserva el modelo de referencia previo.
+- [Artefacto físico completo](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53289103243/artifacts/18462890271) y [artefacto de intercambio P0: escenarios.csv, trayectorias.csv, economia.json](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53289103243/artifacts/18461763148). 1,412,250 filas de trayectoria. **Los artefactos de Actions expiran el 2 de abril de 2027**; no son archivos permanentes del árbol Git. La corrida se puede repetir desde el commit y workflow fijados; la versión completa original está identificada por SHA-256.
+- [Snapshot permanente del contrato y procedencia](https://github.com/yudocyudoc/buffalo-lab/tree/f8afcb6f2ded9db407c9affb1c975b0a688971e3/prototipos/transferencia_campana/datos_hito2) incluye CSV de escenarios, economía, bordes exactos de las trayectorias t=0 y t=28, resúmenes y [huellas SHA-256](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/prototipos/transferencia_campana/datos_hito2/origen.json).
+- En `buffalo-lab`, commit `f8afcb6f2ded9db407c9affb1c975b0a688971e3`, ejecutar `python -m unittest -v tests.test_transferencia_campana`. La prueba del dueño sintético verifica la tabla final sin necesitar la trayectoria completa. Para repetir la validación de la serie completa, descargar el artefacto indicado y ejecutar `python -m prototipos.transferencia_campana.evaluar_p0 --trayectorias /ruta/trayectorias.csv --serie-completa`.
+
+### Resultado que debe revisarse
+
+Separar la corrección física y contable de la identificación causal de la respuesta comercial. El contrato v1.2 se ejecutó con costos hipotéticos y W=[1] en cada realización: el riesgo no agregó discriminación frente a argmax J con materialidad y admisibilidad. No inventar probabilidades para obtener un resultado favorable. El informe para el dueño presenta escenarios condicionales y no afirma rentabilidad real. No hay ampliación propuesta de la investigación previa a la revisión.
+
+---
+
+## Archivo del primer hito: evidencia y balance de pan
 
 Pregunta: ¿qué consecuencias tendría una campaña de 28 días con café y pan al 30 % de descuento? Alternativas A0, A1, A1+pan. Especificaciones v0.3 en [docs/](docs/). Rama de partida `custodio-01-sin-leche`, commit `30f1bb600a75a938b712beaa156a894ae8181fe4`. No se cambia el modelo anterior ni se usa la API; únicamente registros autorizados ya publicados.
 
