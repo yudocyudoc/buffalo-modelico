@@ -12,7 +12,8 @@
 | 4. Revisión y entrega física | [Revisión de Neon y correcciones](REVISION_NEON.md) · [resultados verificados](revision_neon_resumen.json) · [exportación](exportar_operativa.py) · [CI 53289103243](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53289103243) |
 | 5. Contrato matemático | [Adaptador P0 e informe](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/docs/ADAPTADOR_P0_CAMPANA.md) · [código del adaptador](https://github.com/yudocyudoc/buffalo-lab/tree/f8afcb6f2ded9db407c9affb1c975b0a688971e3/prototipos/transferencia_campana) · [núcleo v1.2 intacto](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/prototipos/contratacion/decidir.py) |
 | 6. Ejecución final y comparación | [Experimento del dueño sintético: J, G, D, delta y argmax J](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/docs/EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md) · [prueba reproducible](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/tests/test_transferencia_campana.py) |
-| 7. Producto final | [Informe de escenarios para el dueño](INFORME_ESCENARIOS_DUENO.md) |
+| 7. Descubrimiento y reducción | [Método y resultados: 6 → 3 patrones → 4 clases](DESCUBRIMIENTO_ESCENARIOS.md) · [script](descubrir_escenarios.py) · [resultado completo](resultado_descubrimiento.json) |
+| 8. Producto final | [Informe de escenarios para el dueño, edición 2](INFORME_ESCENARIOS_DUENO.md) |
 
 ### Reproducción y archivos originales
 
@@ -23,7 +24,7 @@
 
 ### Resultado que debe revisarse
 
-Separar la corrección física y contable de la identificación causal de la respuesta comercial. El contrato v1.2 se ejecutó con costos hipotéticos y W=[1] en cada realización: el riesgo no agregó discriminación frente a argmax J con materialidad y admisibilidad. No inventar probabilidades para obtener un resultado favorable. El informe para el dueño presenta escenarios condicionales y no afirma rentabilidad real. No hay ampliación propuesta de la investigación previa a la revisión.
+Separar la corrección física y contable de la identificación causal de la respuesta comercial. El contrato v1.2 se ejecutó con costos hipotéticos y W=[1] en cada realización: el riesgo no agregó discriminación frente a argmax J con materialidad y admisibilidad. No inventar probabilidades para obtener un resultado favorable. El descubrimiento finito conserva seis miembros en cuatro clases bajo los criterios de A1 y economía de ambas políticas; si se exige la secuencia exacta de ambas campañas, cinco. El informe para el dueño presenta escenarios condicionales y no afirma rentabilidad real. No hay ampliación propuesta de la investigación previa a la revisión.
 
 ---
 
