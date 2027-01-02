@@ -1,6 +1,6 @@
 # Campaña 01 · Expediente completo para revisión independiente
 
-**Estado: ejercicio de modelado, transferencia matemática y entrega de escenarios cerrado para revisión.** Cafetería sintética, 28 días, promoción de americano y pan al 30 % de descuento. No se ejecutó una campaña en SDSC ni se gastaron avances.
+**Estado: primer ejercicio reproducible, revisado independientemente; no concluyente para decidir.** Véase [revisión de Claudio y respuesta](RESPUESTA_REVISION_CLAUDIO.md). La clasificación original no es robusta a las nuevas sensibilidades de inventario inicial; no usar como recomendación. Cafetería sintética, 28 días, promoción de americano y pan al 30 % de descuento. No se ejecutó una campaña en SDSC ni se gastaron avances.
 
 ## Ruta de revisión (Claudio)
 
