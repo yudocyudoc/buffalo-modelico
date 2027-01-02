@@ -2,7 +2,7 @@
 
 **Buffalo · Custodio 01 | Informe de escenarios para el dueño**  
 Periodo simulado: 31 de enero–27 de febrero de 2025 · 28 días · Valores en MXN  
-**Ejercicio sintético, no pronóstico de una cafetería real.** Edición 1, 2 de enero de 2027.
+**Ejercicio sintético, no pronóstico de una cafetería real.** Edición 2, 2 de enero de 2027. Actualización con [descubrimiento de escenarios](DESCUBRIMIENTO_ESCENARIOS.md).
 
 ## 1. La pregunta de negocio
 
@@ -20,9 +20,9 @@ El personal y las reglas de abasto de los demás insumos permanecen iguales en l
 
 Los resultados no dependen únicamente de cuántas personas lleguen. Importa cuántas compran el paquete, cuántas ya eran clientes y recibirían un descuento por una compra que de todas formas harían, y cuántas pueden ser atendidas con los recursos disponibles.
 
-## 2. Tres futuros posibles
+## 2. Cuatro futuros posibles
 
-Estos futuros son **historias condicionales**, no predicciones. Las condiciones comerciales de los tres fueron diseñadas como supuestos; no estimadas mediante una campaña real. La situación intermedia tiene tres variantes adicionales para comprobar si cambia la conclusión cuando cambian condiciones operativas o de aceptación del paquete.
+Estos futuros son **historias condicionales**, no predicciones. Se agruparon las seis realizaciones según los signos de la contribución antes de pauta en los cierres semanales, las secuencias de ingreso inferior y falta de café de A1, y las categorías económicas de ambas campañas. Resultaron tres patrones operativos y cuatro clases económicas. Las condiciones comerciales son supuestas, no estimadas mediante una campaña real. [Método, resultados y sensibilidad](DESCUBRIMIENTO_ESCENARIOS.md).
 
 ### Escenario I · Se vende la promoción, pero no se atrae gente nueva
 
@@ -44,7 +44,6 @@ En esta simulación aparecen 152.5 bebidas incrementales no atendidas por escase
 
 | Condición adicional | Cambio de contribución con A1 | Cambio con A1+pan |
 |---|---:|---:|
-| Pan aprovechable hasta el día siguiente | +$43 | +$30 |
 | Conversión más sensible a la carga | −$1,156 | −$1,168 |
 | Nuevos clientes rechazan café solo si falta pan | −$691 | −$510 |
 
@@ -52,7 +51,15 @@ Todas mantienen +10 % de entradas y la misma configuración comercial que el cas
 
 **Qué permitiría reconocerlo.** Entran más personas, aumentan las solicitudes del paquete y aparecen faltantes durante el horario de venta. Algunos días la venta puede ser inferior a la de días comparables sin campaña. Hace falta registrar qué insumo faltó y qué compró realmente quien no recibió el paquete.
 
-### Escenario III · La campaña atrae suficiente demanda adicional, aun con faltantes
+### Escenario III · Hay captación, pero la contribución queda cerca del equilibrio
+
+**Qué sucede.** Se repite el mismo patrón de captación intermedia, incluida la secuencia de seis días con ingreso inferior y siete días con falta de café de A1. En esta variante el pan puede aprovecharse hasta el día siguiente, condición cuya validez real no está establecida.
+
+**Qué implica.** La campaña genera una contribución incremental de +$43.42, y la campaña con más pan de +$29.75. Ambas ventajas son inferiores a la mejora material de $250 declarada para el ejercicio. A1 puede tener un saldo ligeramente favorable y aun así no superar el umbral exigido. Este futuro no se distingue del escenario II por las entradas o por el patrón de faltantes de café.
+
+**Qué permitiría reconocerlo.** Contar el pan útil de cierre y el lote disponible al siguiente día, registrar caducidad y contrastar la contribución, sin presuponer que el pan de dos días es vendible. Los datos actuales no permiten distinguir esa vida útil.
+
+### Escenario IV · La campaña atrae suficiente demanda adicional, aun con faltantes
 
 **Qué sucede.** Las entradas aumentan un 25 %, con mayor aceptación hipotética de los paquetes y más migración de compradores habituales al descuento. No es simplemente el caso intermedio con más visitantes: también cambia la mezcla comercial.
 
@@ -68,8 +75,8 @@ Cambio de contribución durante los 28 días respecto a A0, con los costos y pre
 |---|---:|---:|---:|
 | I · Sin captación adicional | −$10,745.62 | −$11,961.34 | −$1,215.72 |
 | II · Captación intermedia | −$447.38 | −$449.04 | −$1.66 |
-| III · Captación alta | +$8,678.90 | +$8,572.02 | −$106.88 |
-| II · Pan de dos días | +$43.42 | +$29.75 | −$13.67 |
+| IV · Captación alta | +$8,678.90 | +$8,572.02 | −$106.88 |
+| III · Pan de dos días | +$43.42 | +$29.75 | −$13.67 |
 | II · Sensibilidad a carga | −$1,156.47 | −$1,168.40 | −$11.93 |
 | II · Sin compra de respaldo | −$690.95 | −$509.51 | +$181.45 |
 
@@ -89,8 +96,8 @@ Con los demás costos unitarios hipotéticos constantes y la respuesta comercial
 |---|---:|---:|
 | I · Sin captación | No hay presupuesto no negativo de equilibrio¹ | No hay presupuesto no negativo de equilibrio¹ |
 | II · Captación intermedia | $9,552.62 | $9,550.96 |
-| III · Captación alta | $18,678.90 | $18,572.02 |
-| II · Pan de dos días | $10,043.42 | $10,029.75 |
+| IV · Captación alta | $18,678.90 | $18,572.02 |
+| III · Pan de dos días | $10,043.42 | $10,029.75 |
 | II · Sensibilidad a carga | $8,843.53 | $8,831.60 |
 | II · Sin compra de respaldo | $9,309.05 | $9,490.49 |
 
@@ -104,8 +111,8 @@ Estas son fronteras **condicionales**, no una función que estime cuánta afluen
 |---|---:|
 | I · Sin captación | $0.33 |
 | II · Captación intermedia | $11.98 |
-| III · Captación alta | $10.97 |
-| II · Pan de dos días | $11.85 |
+| IV · Captación alta | $10.97 |
+| III · Pan de dos días | $11.85 |
 | II · Sensibilidad a carga | $11.89 |
 | II · Sin compra de respaldo | $13.82 |
 
@@ -165,4 +172,4 @@ La contribución incluye el ingreso cobrado menos compras devengadas al recibir,
 - [Modelo operativo y resultados de la revisión](REVISION_NEON.md), rama custodio-01-campana; [ejecución OpenModelica](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53289103243).
 - [Adaptador P0 y fronteras condicionales](https://github.com/yudocyudoc/buffalo-lab/blob/d6e4f20/docs/ADAPTADOR_P0_CAMPANA.md). Los importes de la sección 3 provienen del [experimento del dueño sintético documentado y verificado por Neon](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/docs/EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md), con los costos de prueba; las fronteras de pauta de la sección 4 se derivan como $10,000 + cambio de contribución. No se ejecutaron nuevas simulaciones.
 - OpenModelica: 2 contrastes retrospectivos y 21 corridas futuras (6 tripletas de exploración y 1 control nulo). El contraste físico de pan en stock no es evaluable. El adaptador validó 1,412,250 filas. Con costos hipotéticos, el núcleo v1.2 se evaluó por realización, W=[1], sin asignar probabilidades a la malla. Añade el filtro de admisibilidad y umbral de materialidad, pero no demuestra una ventaja adicional del mecanismo de riesgo frente a maximizar la contribución sujeto a esos dos filtros.
-- Se preservan los modelos y los resultados anteriores. No se gastaron avances de SDSC. La agrupación narrativa de las seis realizaciones es una decisión editorial de este informe, no un descubrimiento estadístico.
+- Se preservan los modelos y los resultados anteriores. No se gastaron avances de SDSC. La agrupación en cuatro clases conserva todos los miembros y extremos bajo los criterios explícitos del [descubrimiento finito](DESCUBRIMIENTO_ESCENARIOS.md); si se exige conservar los días exactos para A1+pan, aparecen cinco clases. Las reglas describen la malla pequeña y no constituyen clasificación validada fuera de muestra.
