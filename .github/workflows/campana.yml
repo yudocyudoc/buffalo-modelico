@@ -1,0 +1,41 @@
+name: Campaña 01 - balance inicial OpenModelica
+on:
+  push:
+    branches: [custodio-01-campana]
+    paths:
+      - 'casos/custodio-01/Cafeteria/campana/**'
+      - '.github/workflows/campana.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  balance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar y verificar datos autorizados
+        working-directory: casos/custodio-01/Cafeteria/campana
+        run: |
+          python3 -m unittest discover -s pruebas -v
+          python3 preparar.py
+      - name: Instalar OpenModelica
+        run: |
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends omc
+          omc casos/custodio-01/Cafeteria/instalar.mos
+      - name: Correr balance y comprobar cada cierre
+        working-directory: casos/custodio-01/Cafeteria/campana
+        run: |
+          set -euo pipefail
+          omc balance.mos | tee salida/omc.log
+          test -s balance_pan_res.csv
+          mv balance_pan_res.csv salida/
+          python3 verificar_balance.py salida
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campana-balance
+          path: casos/custodio-01/Cafeteria/campana/salida/

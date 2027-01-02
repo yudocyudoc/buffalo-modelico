@@ -1,0 +1,5 @@
+loadModel(Modelica,{"4.0.0"}); getErrorString();
+loadFile("modelos/BalancePan.mo"); getErrorString();
+checkModel(BalancePan); getErrorString();
+r:=simulate(BalancePan,stopTime=396,numberOfIntervals=396,tolerance=1e-9,outputFormat="csv",fileNamePrefix="balance_pan");
+r.messages; getErrorString();
