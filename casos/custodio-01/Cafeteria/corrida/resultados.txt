@@ -1,0 +1,40 @@
+
+## 2024, julio a diciembre: se pide según lo que hay al cerrar
+
+leche: coincide 175 de 175 noches; en cero, registros 58, modelo 58
+avena: coincide 177 de 177
+leche comprada, L por día: registros 36.4674, modelo 36.4674
+leche perdida, L por día: registros 28.0206, modelo 28.7476
+pedidos de café: registros 21, modelo 20; se aparta 0 kg por noche
+venta, MXN por día: registros 6113.85, modelo 5965.38
+venta diaria, se aparta: modelo 5.92968 %, gasto siempre igual 29.7942 %
+
+## 2024: se pide según lo que había al abrir
+
+leche: coincide 175 de 175 noches; en cero, registros 58, modelo 58
+avena: coincide 0 de 177
+leche comprada, L por día: registros 36.4674, modelo 36.4674
+leche perdida, L por día: registros 28.0206, modelo 28.7476
+pedidos de café: registros 21, modelo 20; se aparta 0 kg por noche
+venta, MXN por día: registros 6113.85, modelo 5954.46
+venta diaria, se aparta: modelo 14.4191 %, gasto siempre igual 29.7942 %
+
+## 2024: se pide cada 3 días
+
+leche: coincide 175 de 175 noches; en cero, registros 58, modelo 58
+avena: coincide 177 de 177
+leche comprada, L por día: registros 36.4674, modelo 36.4674
+leche perdida, L por día: registros 28.0206, modelo 28.7476
+pedidos de café: registros 21, modelo 20; se aparta 0 kg por noche
+venta, MXN por día: registros 6113.85, modelo 5965.38
+venta diaria, se aparta: modelo 5.92968 %, gasto siempre igual 29.7942 %
+
+## 2024: la leche se pierde de a poco
+
+leche: coincide 117 de 175 noches; en cero, registros 58, modelo 0
+avena: coincide 177 de 177
+leche comprada, L por día: registros 36.4674, modelo 24.0504
+leche perdida, L por día: registros 28.0206, modelo 11.5595
+pedidos de café: registros 21, modelo 25; se aparta 0 kg por noche
+venta, MXN por día: registros 6113.85, modelo 7323.43
+venta diaria, se aparta: modelo 25.7683 %, gasto siempre igual 29.7942 %
