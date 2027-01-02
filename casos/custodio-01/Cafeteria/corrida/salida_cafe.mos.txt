@@ -21,13 +21,13 @@ record SimulationResult
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.019766415000000002,
-    timeBackend = 0.22075245499999996,
-    timeSimCode = 0.044727144,
-    timeTemplates = 0.12006781600000001,
-    timeCompile = 5.861148901,
-    timeSimulation = 0.039234554000000005,
-    timeTotal = 6.30579172
+    timeFrontend = 0.013960458,
+    timeBackend = 0.15750575900000002,
+    timeSimCode = 0.031043562,
+    timeTemplates = 0.08963955900000001,
+    timeCompile = 1.70554238,
+    timeSimulation = 0.072688231,
+    timeTotal = 2.070497002
 end SimulationResult;
 "LOG_STDOUT        | info    | ... loading \"cafe\" from \"/tmp/Cafeteria/cafe.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
@@ -44,13 +44,13 @@ record SimulationResult
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.014164630000000001,
-    timeBackend = 0.127187442,
-    timeSimCode = 0.148089715,
-    timeTemplates = 0.03855547,
-    timeCompile = 2.62717578,
-    timeSimulation = 0.026362683,
-    timeTotal = 2.981630127
+    timeFrontend = 0.009561438,
+    timeBackend = 0.078257436,
+    timeSimCode = 0.107146585,
+    timeTemplates = 0.03324218,
+    timeCompile = 1.490888001,
+    timeSimulation = 0.018657671,
+    timeTotal = 1.73785903
 end SimulationResult;
 "LOG_STDOUT        | info    | ... loading \"cafe\" from \"/tmp/Cafeteria/cafe.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
@@ -63,13 +63,13 @@ record SimulationResult
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.009122098,
-    timeBackend = 0.021743591000000003,
-    timeSimCode = 0.00909739,
-    timeTemplates = 0.014825603000000001,
-    timeCompile = 1.107602328,
-    timeSimulation = 0.018683996,
-    timeTotal = 1.1811855310000001
+    timeFrontend = 0.006275178,
+    timeBackend = 0.012538046,
+    timeSimCode = 0.006047158,
+    timeTemplates = 0.009819132000000001,
+    timeCompile = 0.6405637160000001,
+    timeSimulation = 0.013413041,
+    timeTotal = 0.6887797840000001
 end SimulationResult;
 "venta.quiereLeche=0.523460057748
 venta.precioLeche=62.671107028
