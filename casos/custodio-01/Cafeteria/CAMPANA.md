@@ -2,6 +2,14 @@
 
 El dueño no llega con un problema, llega con una decisión. Da por hecho que su operación está bien y que solo le faltan clientes. Aquí se revisa eso con lo que ya hay, sin gastar avances de la API.
 
+## De dónde sale cada cifra
+
+- **Contadas en los registros** que entregó la API (carpeta `evidencia`): tickets con bebida y pan, pan comprado, vendido y sobrante, grupos que se van sin pagar.
+- **Calculadas por el modelo `Cafeteria`:** las ventas de la tabla siguiente. Solo se puede comparar con la realidad la primera: el modelo da 6,514 MXN por día en 2024 y los registros 6,589. Las demás no han ocurrido.
+- **Supuestas:** 10, 25 y 50 % más gente, los 10,000 MXN de publicidad y el 60 % de margen. Nadie los midió.
+
+Aquí no hay un modelo de la campaña. `gente` solo multiplica a quienes entran: "como pedían" con 10 % más es 6,514 × 1.1. Lo único que el modelo agrega es cuánta leche, avena y café alcanza.
+
 ## Lo que dice el modelo
 
 `campana.mos` corre el modelo `Cafeteria` con la gente de 2024 y con 10, 25 y 50 % más, bajo cuatro formas de pedir. Tabla completa en [`corrida/campana.md`](corrida/campana.md).
