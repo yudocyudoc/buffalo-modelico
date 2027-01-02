@@ -9,44 +9,44 @@ The model is globally balanced with 366 equation(s) and variable(s).
 167 of these are trivial equation(s)."
 ""
 record SimulationResult
-    resultFile = "/tmp/Cafeteria/Cafeteria.Medir_res.mat",
-    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 396, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Medir', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
-    messages = "LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
-LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
-LOG_SUCCESS       | info    | The simulation finished successfully.
-",
-    timeFrontend = 0.008803698,
-    timeBackend = 0.020880066000000003,
-    timeSimCode = 0.00830232,
-    timeTemplates = 0.061389767000000005,
-    timeCompile = 0.6323889549999999,
-    timeSimulation = 0.013868781,
-    timeTotal = 0.745774066
-end SimulationResult;
-"LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
-LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
-LOG_SUCCESS       | info    | The simulation finished successfully.
-"
-"[/tmp/Cafeteria/package.mo:269:3-291:15:writable] Warning: Pure function 'Cafeteria.escribir' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
-Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
-"
-record SimulationResult
     resultFile = "/tmp/Cafeteria/Cafeteria.MedirCafe_res.mat",
     simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 396, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.MedirCafe', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
     messages = "LOG_STDOUT        | info    | ... loading \"cafe\" from \"/tmp/Cafeteria/cafe.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.012007576,
-    timeBackend = 0.117580233,
-    timeSimCode = 0.11165053100000001,
-    timeTemplates = 0.034074632,
-    timeCompile = 1.486765273,
-    timeSimulation = 0.019199099,
-    timeTotal = 1.781385066
+    timeFrontend = 0.019533595,
+    timeBackend = 0.215754571,
+    timeSimCode = 0.043084363,
+    timeTemplates = 0.06380867300000001,
+    timeCompile = 2.622303752,
+    timeSimulation = 0.026559039000000003,
+    timeTotal = 2.991144431
 end SimulationResult;
 "[/tmp/Cafeteria/package.mo:535:5-535:106:writable] Warning: Pure function 'Cafeteria.reporteCafe.pon' contains a call to impure function 'Modelica.Utilities.Streams.print'.
 [/tmp/Cafeteria/package.mo:526:3-582:18:writable] Warning: Pure function 'Cafeteria.reporteCafe' contains a call to impure function 'Cafeteria.reporteCafe.pon'.
+Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
+"
+record SimulationResult
+    resultFile = "/tmp/Cafeteria/Cafeteria.Medir_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 396, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Medir', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.06747273300000001,
+    timeBackend = 0.023225691000000003,
+    timeSimCode = 0.009020014,
+    timeTemplates = 0.01551006,
+    timeCompile = 1.09308776,
+    timeSimulation = 0.018106032,
+    timeTotal = 1.226511407
+end SimulationResult;
+"LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+"
+"[/tmp/Cafeteria/package.mo:269:3-291:15:writable] Warning: Pure function 'Cafeteria.escribir' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
 Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
 "
 "venta.quiereLeche=0.523460057748
@@ -77,16 +77,16 @@ cafe0=16.4996918619
 "
 "# Lo que mide OpenModelica en los registros
 
-Café pedido más lo que había al cerrar: nan a nan kg. Más lo que había al abrir: nan a nan kg.
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
 "
-NaN
-NaN
-NaN
-NaN
+48.333333333333336
+55.0
+8.333333333333334
+10.0
 "# Lo que mide OpenModelica en los registros
 
-Café pedido más lo que había al cerrar: nan a nan kg. Más lo que había al abrir: nan a nan kg.
-Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan L.
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de 48.3333 a 55 L. Punto de la avena: de 8.33333 a 10 L.
 "
 184
 "leche.encargado.regla=2
@@ -105,8 +105,8 @@ leche.vida.merma=0.2
 "}
 "# Lo que mide OpenModelica en los registros
 
-Café pedido más lo que había al cerrar: nan a nan kg. Más lo que había al abrir: nan a nan kg.
-Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan L.
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de 48.3333 a 55 L. Punto de la avena: de 8.33333 a 10 L.
 
 # Julio a diciembre de 2024
 
@@ -120,8 +120,8 @@ LOG_SUCCESS       | info    | The simulation finished successfully.
 26
 "# Lo que mide OpenModelica en los registros
 
-Café pedido más lo que había al cerrar: nan a nan kg. Más lo que había al abrir: nan a nan kg.
-Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan L.
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de 48.3333 a 55 L. Punto de la avena: de 8.33333 a 10 L.
 
 # Julio a diciembre de 2024
 
@@ -138,7 +138,7 @@ Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan 
 | Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |
 | --- | --- | --- | --- | --- | --- | --- |
 "
-{0.0, 10.0, 20.0, 30.0, 40.0, NaN, NaN, NaN, 65.0, NaN, NaN, 65.0, 50.0}
+{0.0, 10.0, 20.0, 30.0, 40.0, 48.43333333333334, 51.66666666666667, 54.9, 65.0, 48.43333333333334, 54.9, 65.0, 50.0}
 {1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3}
 
 "venta.quiereLeche=0.523460057748
@@ -169,8 +169,8 @@ cafe0=16.4996918619
 del=0
 al=365
 desde=0
-puntoLeche=nan
-puntoAvena=nan
+puntoLeche=51.6667
+puntoAvena=9.16667
 "
 {"la original", "todo al 30 %", "todo al 40 %", "todo al 50 %", "solo leche y avena al 30 %", "cada noche, sin contar lo que caduca: 28 L de leche y 8 de avena"}
 {"factor=1
@@ -194,8 +194,8 @@ puntoAvena=8
 "}
 "# Lo que mide OpenModelica en los registros
 
-Café pedido más lo que había al cerrar: nan a nan kg. Más lo que había al abrir: nan a nan kg.
-Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan L.
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de 48.3333 a 55 L. Punto de la avena: de 8.33333 a 10 L.
 
 # Julio a diciembre de 2024
 
@@ -212,19 +212,19 @@ Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan 
 | Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |
 | --- | --- | --- | --- | --- | --- | --- |
 | Registros |  | 0 de 25 | 12 de 26 | 2 de 26 | 16.0288 | 7476.62 |
-| pide según lo que hay al cerrar | 0 | 8 | 26 | 4 | 11.4231 | 5749.49 |
-| pide según lo que hay al cerrar | 10 | 7 | 26 | 2 | 12.4789 | 5928.53 |
-| pide según lo que hay al cerrar | 20 | 6 | 26 | 2 | 13.379 | 6346.04 |
-| pide según lo que hay al cerrar | 30 | 6 | 26 | 2 | 13.379 | 6346.04 |
-| pide según lo que hay al cerrar | 40 | 2 | 26 | 4 | 14.7684 | 6657.38 |
-| pide según lo que hay al cerrar | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que hay al cerrar | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que hay al cerrar | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que hay al cerrar | 65 | 2 | 26 | 2 | 15.3693 | 6650.66 |
-| pide según lo que había al abrir | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que había al abrir | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que había al abrir | 65 | 3 | 26 | 10 | 11.7993 | 5903.65 |
-| pide cada 3 días | 50 | 8 | 26 | 4 | 11.4231 | 5749.49 |
+| pide según lo que hay al cerrar | 0 | 9 | 12 | 2 | 11.4227 | 6245.11 |
+| pide según lo que hay al cerrar | 10 | 6 | 13 | 2 | 12.4837 | 6283.28 |
+| pide según lo que hay al cerrar | 20 | 6 | 13 | 2 | 13.4002 | 6638.39 |
+| pide según lo que hay al cerrar | 30 | 6 | 13 | 2 | 13.4002 | 6638.39 |
+| pide según lo que hay al cerrar | 40 | 3 | 12 | 5 | 14.2158 | 6735.12 |
+| pide según lo que hay al cerrar | 48.4333 | 1 | 13 | 4 | 15.6515 | 7197.81 |
+| pide según lo que hay al cerrar | 51.6667 | 1 | 13 | 4 | 15.6515 | 7197.81 |
+| pide según lo que hay al cerrar | 54.9 | 0 | 12 | 4 | 15.8206 | 7352.25 |
+| pide según lo que hay al cerrar | 65 | 0 | 12 | 4 | 15.8224 | 7352.25 |
+| pide según lo que había al abrir | 48.4333 | 8 | 16 | 5 | 11.4231 | 5517.56 |
+| pide según lo que había al abrir | 54.9 | 6 | 16 | 8 | 11.2852 | 5673.99 |
+| pide según lo que había al abrir | 65 | 5 | 15 | 7 | 11.919 | 5756.45 |
+| pide cada 3 días | 50 | 9 | 14 | 1 | 11.4231 | 6493.42 |
 
 # Reglas de pedido con la gente de 2024
 
@@ -235,8 +235,8 @@ Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan 
 true
 # Lo que mide OpenModelica en los registros
 
-Café pedido más lo que había al cerrar: nan a nan kg. Más lo que había al abrir: nan a nan kg.
-Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan L.
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de 48.3333 a 55 L. Punto de la avena: de 8.33333 a 10 L.
 
 # Julio a diciembre de 2024
 
@@ -253,29 +253,29 @@ Punto de la leche según enero: de nan a nan L. Punto de la avena: de nan a nan 
 | Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |
 | --- | --- | --- | --- | --- | --- | --- |
 | Registros |  | 0 de 25 | 12 de 26 | 2 de 26 | 16.0288 | 7476.62 |
-| pide según lo que hay al cerrar | 0 | 8 | 26 | 4 | 11.4231 | 5749.49 |
-| pide según lo que hay al cerrar | 10 | 7 | 26 | 2 | 12.4789 | 5928.53 |
-| pide según lo que hay al cerrar | 20 | 6 | 26 | 2 | 13.379 | 6346.04 |
-| pide según lo que hay al cerrar | 30 | 6 | 26 | 2 | 13.379 | 6346.04 |
-| pide según lo que hay al cerrar | 40 | 2 | 26 | 4 | 14.7684 | 6657.38 |
-| pide según lo que hay al cerrar | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que hay al cerrar | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que hay al cerrar | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que hay al cerrar | 65 | 2 | 26 | 2 | 15.3693 | 6650.66 |
-| pide según lo que había al abrir | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que había al abrir | nan | 25 | 26 | 0 | 0 | 3106.12 |
-| pide según lo que había al abrir | 65 | 3 | 26 | 10 | 11.7993 | 5903.65 |
-| pide cada 3 días | 50 | 8 | 26 | 4 | 11.4231 | 5749.49 |
+| pide según lo que hay al cerrar | 0 | 9 | 12 | 2 | 11.4227 | 6245.11 |
+| pide según lo que hay al cerrar | 10 | 6 | 13 | 2 | 12.4837 | 6283.28 |
+| pide según lo que hay al cerrar | 20 | 6 | 13 | 2 | 13.4002 | 6638.39 |
+| pide según lo que hay al cerrar | 30 | 6 | 13 | 2 | 13.4002 | 6638.39 |
+| pide según lo que hay al cerrar | 40 | 3 | 12 | 5 | 14.2158 | 6735.12 |
+| pide según lo que hay al cerrar | 48.4333 | 1 | 13 | 4 | 15.6515 | 7197.81 |
+| pide según lo que hay al cerrar | 51.6667 | 1 | 13 | 4 | 15.6515 | 7197.81 |
+| pide según lo que hay al cerrar | 54.9 | 0 | 12 | 4 | 15.8206 | 7352.25 |
+| pide según lo que hay al cerrar | 65 | 0 | 12 | 4 | 15.8224 | 7352.25 |
+| pide según lo que había al abrir | 48.4333 | 8 | 16 | 5 | 11.4231 | 5517.56 |
+| pide según lo que había al abrir | 54.9 | 6 | 16 | 8 | 11.2852 | 5673.99 |
+| pide según lo que había al abrir | 65 | 5 | 15 | 7 | 11.919 | 5756.45 |
+| pide cada 3 días | 50 | 9 | 14 | 1 | 11.4231 | 6493.42 |
 
 # Reglas de pedido con la gente de 2024
 
 | Regla | Venta, MXN por día | Leche comprada, L por día | Leche perdida, L por día | Sin leche, % del tiempo | Sin avena | Sin café |
 | --- | --- | --- | --- | --- | --- | --- |
-| la original | 3295.38 | 0 | 0 | 100 | 99.4536 | 0 |
-| todo al 30 % | 3295.38 | 0 | 0 | 100 | 99.4536 | 0 |
-| todo al 40 % | 3295.38 | 0 | 0 | 100 | 99.4536 | 0 |
-| todo al 50 % | 3295.38 | 0 | 0 | 100 | 99.4536 | 0 |
-| solo leche y avena al 30 % | 3295.38 | 0 | 0 | 100 | 99.4536 | 0 |
+| la original | 6513.77 | 36.6667 | 27.585 | 33.3333 | 49.7268 | 0 |
+| todo al 30 % | 7429.83 | 15.4112 | 3.07004 | 1.83597 | 31.1264 | 7.82699 |
+| todo al 40 % | 7831.86 | 18.5819 | 5.52853 | 4.09836 | 27.2498 | 1.77023 |
+| todo al 50 % | 7884.92 | 21.762 | 8.84339 | 7.37705 | 24.0758 | 0.123994 |
+| solo leche y avena al 30 % | 8069.42 | 16.0869 | 2.32091 | 1.01249 | 30.9214 | 0 |
 | cada noche, sin contar lo que caduca: 28 L de leche y 8 de avena | 8400.3 | 15.3673 | 1.45914 | 0.285501 | 1.14963 | 0 |
 
 "Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
@@ -284,19 +284,19 @@ true
 record SimulationResult
     resultFile = "/tmp/Cafeteria/Cafeteria.Historia_res.mat",
     simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 9504, tolerance = 1e-8, method = 'auto', fileNamePrefix = 'Cafeteria.Historia', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = '-overrideFile=caso.txt'",
-    messages = "LOG_STDOUT        | warning | You are overriding variable: puntoLeche=34.5 again with puntoLeche=nan.
-LOG_STDOUT        | warning | You are overriding variable: puntoAvena=5.5 again with puntoAvena=nan.
+    messages = "LOG_STDOUT        | warning | You are overriding variable: puntoLeche=34.5 again with puntoLeche=51.6667.
+LOG_STDOUT        | warning | You are overriding variable: puntoAvena=5.5 again with puntoAvena=9.16667.
 LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.012043890000000002,
-    timeBackend = 0.028394020000000002,
-    timeSimCode = 0.09257963300000001,
-    timeTemplates = 0.015759179,
-    timeCompile = 0.742011792,
-    timeSimulation = 0.048982812,
-    timeTotal = 0.939871117
+    timeFrontend = 0.018385703,
+    timeBackend = 0.046250247,
+    timeSimCode = 0.075864094,
+    timeTemplates = 0.022726483000000002,
+    timeCompile = 1.210233354,
+    timeSimulation = 0.09930551800000001,
+    timeTotal = 1.472861902
 end SimulationResult;
 "Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
 "
