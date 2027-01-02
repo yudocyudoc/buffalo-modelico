@@ -1,4 +1,4 @@
-// El café: qué lo gasta y si eso corrige el modelo.  omc correr.mos, y después omc cafe.mos
+// El café: qué lo gasta y si eso corrige el modelo.  omc cafe.mos
 loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
 deleteFile("cafe_medidas.md");
 checkModel(Cafeteria.MedirCafe); checkModel(Cafeteria.Historia); getErrorString();
