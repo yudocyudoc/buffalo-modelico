@@ -41,7 +41,7 @@ jobs:
           python3 preparar_operativa.py
           omc salida/correr_operativa.mos | tee salida/omc_operativa.log
           for f in *_res.csv; do mv "$f" salida/; done
-          python3 verificar_operativa.py salida | tee salida/contraste_operativa.txt
+          python3 verificar_operativa.py --salida salida | tee salida/contraste_operativa.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
