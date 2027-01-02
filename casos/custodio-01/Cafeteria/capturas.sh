@@ -9,7 +9,7 @@ for par in "diagrama_insumo 263" "diagrama_cafe 311" "diagrama_negocio 359" "dia
 done
 kill %1; sleep 2
 cd /tmp/Cafeteria; n=(leche_al_cerrar cafe_al_cerrar nivel_de_leche cafe_referencia cafe_gasto_fijo)
-for q in 1 2 3 4 5; do grep "^plot" graficas.mos | sed -n ${q}p > una.mos; omc una.mos; sleep 8
-  for k in 1 2 3 4 5; do w=$(xdotool search --onlyvisible --name "OMPlot" | tail -1); [ -n "$w" ] && break; sleep 3; done
+for q in 1 2 3 4 5; do grep "^plot" graficas.mos | sed -n ${q}p > una.mos; w=""
+  for k in 1 2 3 4; do omc una.mos; sleep 9; w=$(xdotool search --onlyvisible --name "OMPlot" | tail -1); [ -n "$w" ] && break; done
   xdotool windowsize $w 1300 560; sleep 2; import -window $w "$D/${n[$((q-1))]}.png"; killall OMPlot; sleep 3
 done
