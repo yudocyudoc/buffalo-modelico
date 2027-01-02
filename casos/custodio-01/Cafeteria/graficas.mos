@@ -1,4 +1,4 @@
-// Abre OMPlot:  omc graficas.mos   Antes, en este orden: cafe.mos, balance.mos y correr.mos
+// Abre OMPlot:  omc graficas.mos   Antes, en este orden: cafe.mos, balance.mos, correr.mos y visitas.mos
 plot({leche_registro,leche_modelo},fileName="Cafeteria.Historia_res.mat",externalWindow=true,title="Leche al cerrar, L. El dia 368 punto y tope bajan al 30 %",xLabel="dia (0 = 1 de enero de 2024)",yLabel="L",xRange={340,396},yRange={-3,115},curveWidth=2.5,curveStyle=7,autoScale=false);
 plot({cafe_registro,cafe_modelo},fileName="Cafeteria.Historia_res.mat",externalWindow=true,title="Cafe al cerrar, kg",xLabel="dia (0 = 1 de enero de 2024)",yLabel="kg",xRange={340,396},yRange={-1,28},curveWidth=2.5,curveStyle=7,autoScale=false);
 plot({leche.existencia.level},fileName="Cafeteria.Historia_res.mat",externalWindow=true,title="Nivel de leche, L",xLabel="dia (0 = 1 de enero de 2024)",yLabel="L",xRange={353,396},yRange={-3,115},curveWidth=2,curveStyle=1,autoScale=false);
