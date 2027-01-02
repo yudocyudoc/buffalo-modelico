@@ -1,0 +1,124 @@
+true
+true
+true
+"Notification: SystemDynamics requested package Modelica of version 4.0.0. Modelica 4.1.0 is used instead which states that it is fully compatible without conversion script needed.
+Notification: Cafeteria requested package Modelica of version 4.0.0. Modelica 4.1.0 is used instead which states that it is fully compatible without conversion script needed.
+"
+record SimulationResult
+    resultFile = "/tmp/Cafeteria/Cafeteria.MedirCafe_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 396, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.MedirCafe', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_STDOUT        | info    | ... loading \"cafe\" from \"/tmp/Cafeteria/cafe.txt\"
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.019930788,
+    timeBackend = 0.203434149,
+    timeSimCode = 0.040521108,
+    timeTemplates = 0.045542475000000006,
+    timeCompile = 5.124765854,
+    timeSimulation = 0.047402053,
+    timeTotal = 5.481723207
+end SimulationResult;
+record SimulationResult
+    resultFile = "/tmp/Cafeteria/Cafeteria.Medir_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 396, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Medir', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.012496390000000001,
+    timeBackend = 0.110406824,
+    timeSimCode = 0.008421104,
+    timeTemplates = 0.010881711,
+    timeCompile = 0.835322777,
+    timeSimulation = 0.016667329,
+    timeTotal = 0.994342854
+end SimulationResult;
+"[/tmp/Cafeteria/package.mo:269:3-291:15:writable] Warning: Pure function 'Cafeteria.escribir' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
+Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
+"
+"venta.quiereLeche=0.523460057748
+venta.precioLeche=62.671107028
+venta.lechePorBebida=0.206593406593
+topeLeche=110
+puntoLeche=34.5
+venta.quiereAvena=0.0893338467462
+venta.precioAvena=80
+venta.avenaPorBebida=0.283582089552
+topeAvena=22
+puntoAvena=5.5
+venta.quiereSolas=0.281214226503
+venta.precioSolas=48.414795059
+topeCafe=26.025
+puntoCafe=11.25
+venta.quiereComida=0.225002960565
+venta.precioComida=53.2175438596
+venta.vasosPorBebida=0.347991349368
+topeVasos=2506
+puntoVasos=695
+avena0=22
+vasos0=1127.74755882
+plano=50.7948920381
+venta.cafePorBebida=0.0180833235918
+cafe.fijo.porDia=0.37744235875
+cafe0=16.4996918619
+puntoLeche=52
+puntoAvena=9.16667
+del=0
+al=365
+desde=0
+"
+{"como pedían", "todo al 30 %", "cada noche, sin contar lo que caduca (28 L y 8 L)", "la misma, con 40 % más de tope (39 L y 11 L)"}
+{"factor=1
+factorOtros=1
+", "factor=0.3
+factorOtros=0.3
+", "factor=1
+factorOtros=1
+leche.encargado.soloUtil=1
+avena.encargado.soloUtil=1
+topeLeche=28
+topeAvena=8
+puntoLeche=28
+puntoAvena=8
+", "factor=1
+factorOtros=1
+leche.encargado.soloUtil=1
+avena.encargado.soloUtil=1
+topeLeche=39
+topeAvena=11
+puntoLeche=39
+puntoAvena=11
+"}
+128.585
+{1.0, 1.1, 1.25, 1.5}
+"# Más gente, con la de 2024 como base. Sin límite de caja, barra ni mesas
+
+| Cómo piden | Gente | Venta, MXN por día | MXN por cada persona de más | Sin leche, % del tiempo | Sin café, % |
+| --- | --- | --- | --- | --- | --- |
+"
+
+true
+# Más gente, con la de 2024 como base. Sin límite de caja, barra ni mesas
+
+| Cómo piden | Gente | Venta, MXN por día | MXN por cada persona de más | Sin leche, % del tiempo | Sin café, % |
+| --- | --- | --- | --- | --- | --- |
+| como pedían | 1 | 6513.77 |  | 33.3333 | 0 |
+| como pedían | 1.1 | 7165.15 | 50.6573 | 33.3333 | 0 |
+| como pedían | 1.25 | 8151.93 | 50.9595 | 33.3333 | 0 |
+| como pedían | 1.5 | 10447.5 | 61.1843 | 26.2295 | 0 |
+| todo al 30 % | 1 | 7434.72 |  | 1.56274 | 7.95671 |
+| todo al 30 % | 1.1 | 8112.37 | 52.701 | 1.59892 | 9.00164 |
+| todo al 30 % | 1.25 | 8632.47 | 37.2594 | 3.42906 | 13.3557 |
+| todo al 30 % | 1.5 | 9669.71 | 34.7628 | 3.87358 | 19.9747 |
+| cada noche, sin contar lo que caduca (28 L y 8 L) | 1 | 8400.3 |  | 0.285501 | 0 |
+| cada noche, sin contar lo que caduca (28 L y 8 L) | 1.1 | 9214.82 | 63.3451 | 0.31233 | 0 |
+| cada noche, sin contar lo que caduca (28 L y 8 L) | 1.25 | 10397.3 | 62.1209 | 0.419069 | 0 |
+| cada noche, sin contar lo que caduca (28 L y 8 L) | 1.5 | 12244.3 | 59.7892 | 1.22147 | 0 |
+| la misma, con 40 % más de tope (39 L y 11 L) | 1 | 8417.78 |  | 0.273224 | 0 |
+| la misma, con 40 % más de tope (39 L y 11 L) | 1.1 | 9258.36 | 65.3714 | 0.273224 | 0 |
+| la misma, con 40 % más de tope (39 L y 11 L) | 1.25 | 10514.4 | 65.2221 | 0.273224 | 0 |
+| la misma, con 40 % más de tope (39 L y 11 L) | 1.5 | 12570.7 | 64.5937 | 0.304116 | 0 |
+
+"Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
+"
