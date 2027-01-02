@@ -1,0 +1,64 @@
+true
+true
+true
+"Warning: This version of ModelicaServices does not appear to be patched for use with OpenModelica, consider using a version distributed by OpenModelica instead to avoid compatibility issues.
+"
+"Check of Cafeteria.Historia completed successfully with 1 warning(s).
+The model is globally balanced with 333 equation(s) and variable(s).
+164 of these are trivial equation(s)."
+"[/tmp/libs/msl/Modelica/Utilities/Files.mo:693:3-729:19:writable] Warning: Pure function 'Modelica.Utilities.Files.loadResource' contains a call to impure function 'Modelica.Utilities.Files.fullPathName'.
+"
+record SimulationResult
+    resultFile = "",
+    simulationOptions = "startTime = 0.0, stopTime = 182.0, numberOfIntervals = 182, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Medir', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "Simulation execution failed for model: Cafeteria.Medir
+LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/modelica://Cafeteria/datos.txt\"
+LOG_ASSERT        | debug   | Not possible to open file \"/tmp/Cafeteria/modelica://Cafeteria/datos.txt\": No such file or directory
+LOG_ASSERT        | error   | [/tmp/libs/msl/Modelica/Blocks/Types.mo:105:5-132:20:writable]
+|                 | |       | The constructor of external object Modelica.Blocks.Types.ExternalCombiTimeTable failed.
+LOG_ASSERT        | info    | simulation terminated by an assertion at initialization
+",
+    timeFrontend = 0.009641538,
+    timeBackend = 0.07682857500000001,
+    timeSimCode = 0.009115393000000001,
+    timeTemplates = 0.010719635,
+    timeCompile = 1.244568074,
+    timeSimulation = 0.034730329000000004,
+    timeTotal = 1.385729712
+end SimulationResult;
+"Simulation execution failed for model: Cafeteria.Medir
+LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/modelica://Cafeteria/datos.txt\"
+LOG_ASSERT        | debug   | Not possible to open file \"/tmp/Cafeteria/modelica://Cafeteria/datos.txt\": No such file or directory
+LOG_ASSERT        | error   | [/tmp/libs/msl/Modelica/Blocks/Types.mo:105:5-132:20:writable]
+|                 | |       | The constructor of external object Modelica.Blocks.Types.ExternalCombiTimeTable failed.
+LOG_ASSERT        | info    | simulation terminated by an assertion at initialization
+"
+"[/tmp/libs/msl/Modelica/Utilities/Files.mo:693:3-729:19:writable] Warning: Pure function 'Modelica.Utilities.Files.loadResource' contains a call to impure function 'Modelica.Utilities.Files.fullPathName'.
+[/tmp/Cafeteria/package.mo:211:3-231:15:writable] Warning: Pure function 'Cafeteria.escribir' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
+Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
+"
+""
+184
+"Cafeteria.Historia_res.mat"
+""
+{"2024, julio a diciembre: se pide según lo que hay al cerrar", "2024: se pide según lo que había al abrir", "2024: se pide cada 3 días", "2024: la leche se pierde de a poco"}
+{"", "leche.encargado.regla=2
+avena.encargado.regla=2
+cafe.encargado.regla=2
+vasos.encargado.regla=2
+leche.encargado.llega=0
+", "leche.encargado.regla=3
+", "leche.vida.perdida=2
+leche.vida.merma=0.2
+"}
+Simulation execution failed for model: Cafeteria.Historia
+LOG_ASSERT        | debug   | simulation_input_xml.c: could not read overrideFile caso.txt: Success
+Execution failed!
+Error processing file: correr.mos
+[/tmp/libs/msl/Modelica/Utilities/Files.mo:693:3-729:19:writable] Warning: Pure function 'Modelica.Utilities.Files.loadResource' contains a call to impure function 'Modelica.Utilities.Files.fullPathName'.
+Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions("-d=initialization").
+
+# Error encountered! Exiting...
+# Please check the error message and the flags.
+
+Execution failed!
