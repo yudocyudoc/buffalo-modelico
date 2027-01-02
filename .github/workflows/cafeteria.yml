@@ -25,7 +25,7 @@ jobs:
       - name: Capturas
         run: |
           export QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 QTWEBENGINE_DISABLE_SANDBOX=1; Xvfb :9 -screen 0 1900x1200x24 & export DISPLAY=:9; sleep 2; openbox & sleep 1
-          bash casos/custodio-01/Cafeteria/capturas.sh "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
+          eval bash casos/custodio-01/Cafeteria/capturas.sh "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida" $(cat casos/custodio-01/Cafeteria/capturas.txt)
       - name: Guardar en la rama
         if: always()
         run: |

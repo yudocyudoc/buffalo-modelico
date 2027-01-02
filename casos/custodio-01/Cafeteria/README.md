@@ -91,7 +91,7 @@ Reglas de pedido, con la gente de 2024:
 ## Límites
 
 - **No se sabe qué es el gasto diario de café.** Calibrar el molino, café preparado que nadie pide o merma sin anotar dejan la misma huella. Habría que preguntarlo o verlo una mañana.
-- **La mitad de los pedidos de café salen otra noche,** casi siempre una o dos antes. De ahí vienen los 2.8 kg que quedan.
+- **La mitad de los pedidos de café salen otra noche,** en diciembre, una o dos antes. Es probable que de ahí vengan los 2.8 kg que quedan.
 - **2024 no deja ver el punto de la leche.** Se acotó con enero de 2025 (de 48 a 55 L). Con un punto de 0 a 40 L, el modelo habría anunciado de 9 a 3 noches sin leche.
 - **El encargado decide una vez por noche.** Es un evento, como en la cafetería; los niveles y los flujos son continuos.
 - **Fuera del modelo:** la comida no se acaba, quien no encuentra leche no pide otra cosa y nadie deja de venir por eso.
@@ -103,9 +103,9 @@ En PowerShell, dentro de esta carpeta:
 ```powershell
 $omc = "$env:OPENMODELICAHOME\bin\omc.exe"
 & $omc instalar.mos    # una sola vez: bibliotecas
-& $omc correr.mos      # mide, simula y escribe resultados.md
 & $omc cafe.mos        # el café: explicaciones rivales y comparación con la referencia
 & $omc balance.mos     # el café alimentado solo con registros
+& $omc correr.mos      # mide, simula y escribe resultados.md; va al final porque de aquí salen las gráficas
 & $omc graficas.mos    # abre las gráficas en OMPlot
 ```
 

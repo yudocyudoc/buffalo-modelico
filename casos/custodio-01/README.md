@@ -60,12 +60,7 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 | 2 · Leche comprada: 10 a 17 L por día | 15.4 | se cumplió |
 | 2 · El hueco solo se cierra si el punto actual es la mitad del tope o más | se cerró con un punto de 44 a 50 % | **el límite estaba mal** |
 
-**El último error importa.** Mi balance suponía que el pedido se decide al abrir. Los registros muestran que se decide **al cerrar**: piden cuando quedan 14.5 litros o menos, y nunca con 16.5 o más. Con el supuesto equivocado y el punto real, habría anunciado que el hueco seguía. El resultado salió bien en parte por suerte. Con el pedido al cierre, el balance reproduce los dos periodos:
-
-| | Compra, L por día | Tira, L por día | Días en cero |
-| --- | --- | --- | --- |
-| Antes: registros / balance | 36.7 / 35.4 | 27.5 / 27.1 | 33 % / 32 % |
-| Con el cambio, desde el 5 de enero: registros / balance | 16.0 / 15.5 | 3.2 / 2.6 | 0 % / 1 % |
+**El último error importa.** Mi balance suponía que el pedido se decide al abrir. Los registros muestran que se decide **al cerrar**: piden cuando quedan 14.5 litros o menos, y nunca con 16.5 o más. Con el supuesto equivocado y el punto real, habría anunciado que el hueco seguía. El resultado salió bien en parte por suerte. Con el pedido al cierre, el modelo reproduce los dos periodos: ver [Cafeteria](Cafeteria/README.md).
 
 ## Qué queda abierto
 
@@ -77,22 +72,22 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 
 ## ¿Qué regla evita el hueco sin dejar sin café?
 
-Ya está en OpenModelica, con leche de hoy y de ayer, pedidos en camino y los cuatro insumos atados a la misma política: [C-02](c_02_abasto.ipynb), con sus [resultados](modelo/resultados.json) y el modelo [Abasto.mo](modelo/Abasto.mo).
+Modelo de niveles y flujos, completo en OpenModelica: [Cafeteria](Cafeteria/README.md).
 
-![Qué deja cada regla](modelo/politicas.png)
+![Un insumo: un nivel y tres flujos](Cafeteria/corrida/diagrama_insumo.png)
 
 | Simulación con la gente de 2024 | Venta, MXN por día | Leche perdida, L por día | Sin leche | Sin avena | Sin café |
 | --- | --- | --- | --- | --- | --- |
-| La original | 6,514 | 27.4 | 33 % | 50 % | 0 % |
-| Todo al 30 %, lo aplicado en enero | 7,368 | 3.1 | 2 % | 32 % | 8 % |
-| Todo al 40 %, lo mejor de la API | 7,764 | 5.6 | 6 % | 27 % | 2 % |
-| Solo leche y avena al 30 % | 8,070 | 2.3 | 1 % | 31 % | 0 % |
-| Cada noche, contando solo lo que servirá | 8,402 | 1.5 | 0 % | 1 % | 0 % |
+| La original | 6,514 | 27.6 | 33 % | 50 % | 0 % |
+| Todo al 30 %, lo aplicado en enero | 7,430 | 3.1 | 2 % | 31 % | 8 % |
+| Todo al 40 % | 7,832 | 5.5 | 4 % | 27 % | 2 % |
+| Solo leche y avena al 30 % | 8,069 | 2.3 | 1 % | 31 % | 0 % |
+| Cada noche, sin contar lo que caduca | 8,400 | 1.5 | 0 % | 1 % | 0 % |
 
-- **Corresponde:** medido con enero a junio de 2024, acierta todos los días con y sin leche de julio a diciembre (175 de 175) y se aparta 6 % en la venta diaria. El café se desfasa unos días.
-- **Con 2024 no se podía asegurar que el cambio funcionaría.** El punto de la leche no se ve en esa historia, y según su valor quedaban de 0 a 35 % de días sin leche.
+- **Corresponde:** medido con enero a junio de 2024, acierta todos los días con y sin leche de julio a diciembre (175 de 175) y se aparta 6 % en la venta diaria. Cada día se gastan unos 377 g de café que no se venden; al agregarlos, el café corresponde el año completo.
+- **Con 2024 no se podía asegurar que el cambio funcionaría.** El punto de la leche no se ve en esa historia, y con un punto de 0 a 40 L quedaban de 9 a 3 noches sin leche de 25.
 - **El problema de fondo:** al cerrar, la regla cuenta leche que caduca esa noche.
-- La [predicción 3](modelo/prediccion_3.json), para 28 días al 40 %, está congelada y **sin ejecutar**.
+- La [predicción 3](prediccion_3.json), para 28 días al 40 %, está **sin ejecutar**. Se hizo con la versión anterior del modelo (revisión `7720fe3`, retirada); hay que rehacerla con `Cafeteria` antes de usarla.
 
 ## Siguiente pregunta
 
@@ -110,16 +105,14 @@ Ya está en OpenModelica, con leche de hoy y de ayer, pedidos en camino y los cu
 ```bash
 pip install numpy pandas matplotlib
 python codigo/analizar.py        # todos los números y las figuras, desde evidencia/
-python codigo/balance_leche.py   # el primer balance, en Python; lo reemplaza C-02
 ```
 
 | Carpeta | Contenido |
 | --- | --- |
 | `evidencia/` | Las 16 fuentes de la API al corte 2025-01-30, comprimidas |
-| `resultados/` | `resultados.json`, `balance.json`, `dias.csv` y las figuras |
-| `c_02_abasto.ipynb` | El modelo en OpenModelica: abre en Colab, o corre con el flujo `C-02 abasto nativo` de GitHub Actions |
-| `modelo/` | `Abasto.mo`, diagramas, figuras, `resultados.json`, `politicas.csv` y la predicción 3 |
-| `codigo/` | `analizar.py`, `balance_leche.py`, `descargar.py` y `custodio.py` (encender uno nuevo) |
+| `resultados/` | `resultados.json`, `dias.csv` y las figuras |
+| `Cafeteria/` | El modelo de niveles y flujos, su prueba y sus resultados, todo en OpenModelica |
+| `codigo/` | `analizar.py`, `descargar.py` y `custodio.py` (encender uno nuevo) |
 | `estado_inicial.json`, `estado_final.json` | Respuestas de `GET /estado` |
 
 SDSC: rama `investigacion/clientela-evidencia`, revisión `fe1b70964ffde85d0dab4263cc2a3a7eafe6ade7`.
