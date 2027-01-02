@@ -397,7 +397,6 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     Real sx[C,P](each start=0,each fixed=true);
     Real sy[C](each start=0,each fixed=true);
     Real sn[C](each start=0,each fixed=true);
-    Real balance[2,4](each start=0,each fixed=true) "por semestre: café usado, bebidas, primer conteo, intervalos";
   protected
     Integer d(start=-1,fixed=true);
     Integer w;
