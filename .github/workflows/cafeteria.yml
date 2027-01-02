@@ -2,7 +2,6 @@ name: Cafeteria en OpenModelica
 on:
   push:
     branches: [c-02-abasto]
-    paths: ['casos/custodio-01/Cafeteria/**','.github/workflows/cafeteria.yml']
 permissions:
   contents: write
 jobs:
@@ -16,20 +15,13 @@ jobs:
           curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
           echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends omc omedit omplot xvfb xdotool imagemagick openbox fonts-dejavu > /tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }
+          sudo apt-get install -y -qq --no-install-recommends omc > /tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }
           omc casos/custodio-01/Cafeteria/instalar.mos
-      - name: Correr la prueba
+      - name: Correr
         run: |
-          cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria
-          omc correr.mos > salida.txt 2>&1 || true
-          tail -c 60000 salida.txt; mkdir -p "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
-          cp -f salida.txt medidas.txt resultados.md "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida/" || true
-      - name: Captura de OMEdit
-        if: always()
-        run: |
-          D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"; export QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 QTWEBENGINE_DISABLE_SANDBOX=1
-          Xvfb :9 -screen 0 1900x1200x24 & export DISPLAY=:9; sleep 2; openbox & sleep 1
-          bash casos/custodio-01/Cafeteria/capturas.sh "$D"
+          cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria; D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
+          for m in $(cat pruebas.txt); do omc $m > salida_$m.txt 2>&1 || true; cp -f salida_$m.txt "$D/"; done
+          cp -f *.md "$D/"; rm -f "$D/README.md"
       - name: Guardar en la rama
         if: always()
         run: |

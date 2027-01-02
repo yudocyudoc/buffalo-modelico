@@ -359,5 +359,145 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       antes:=hoy;
     end when;
   end Historia;
+  function cuantoUsa "Mínimos cuadrados: cuánto café explica cada cosa, y qué tan seguro es"
+    input Real A[:,:] "suma de x por x";
+    input Real b[size(A,1)] "suma de x por café usado";
+    input Real yy "suma del café usado al cuadrado";
+    input Real n "intervalos entre conteos";
+    input Real S[size(A,1),:] "qué entra en la explicación";
+    output Real kg[size(S,2)];
+    output Real mas_menos[size(S,2)] "dos errores estándar";
+    output Real error "kg por intervalo";
+  protected
+    Real I[size(S,2),size(S,2)];
+    Real s2;
+  algorithm
+    I:=Modelica.Math.Matrices.inv(transpose(S)*A*S);
+    kg:=I*(transpose(S)*b);
+    s2:=(yy-kg*(transpose(S)*b))/(n-size(S,2));
+    error:=sqrt(max(0,s2));
+    for i in 1:size(S,2) loop
+      mas_menos[i]:=2*sqrt(max(0,s2*I[i,i]));
+    end for;
+  end cuantoUsa;
+
+  model MedirCafe "¿Cuánto café usa cada bebida? Entre un conteo y el siguiente: lo que había, más lo que llegó, menos lo que queda"
+    parameter Integer fuente=1 "1 piezas preparadas (comandas), 2 piezas cobradas (pos)" annotation(Evaluate=false);
+    Modelica.Blocks.Sources.CombiTimeTable r(tableOnFile=true,tableName="cafe",fileName=Modelica.Utilities.Files.loadResource("modelica://Cafeteria/cafe.txt"),columns=2:20,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint);
+    constant Integer P=10 "ocho bebidas, días, y bebidas de julio en adelante";
+    constant Real una[P,1]=[1;1;1;1;1;1;1;1;0;0];
+    constant Real cada[P,8]=[identity(8);zeros(2,8)];
+    constant Real dia1[P,1]=[0;0;0;0;0;0;0;0;1;0];
+    constant Real sube[P,1]=[0;0;0;0;0;0;0;0;0;1];
+    constant Integer C=17 "trece meses, con compra, sin compra, sin bebidas de leche, con ellas";
+    Real A[2,P,P](each start=0,each fixed=true);
+    Real b[2,P](each start=0,each fixed=true);
+    Real yy[2](each start=0,each fixed=true);
+    Real n[2](each start=0,each fixed=true);
+    Real sx[C,P](each start=0,each fixed=true);
+    Real sy[C](each start=0,each fixed=true);
+    Real sn[C](each start=0,each fixed=true);
+    Real balance[2,4](each start=0,each fixed=true) "por semestre: café usado, bebidas, primer conteo, intervalos";
+  protected
+    Integer d(start=-1,fixed=true);
+    Integer w;
+    Integer mes(start=1,fixed=true);
+    Real x[P](each start=0,each fixed=true) "desde el último conteo";
+    Real llego(start=0,fixed=true);
+    Real antes(start=-1,fixed=true);
+    Real y;
+    constant Integer inicia[13]={31,60,91,121,152,182,213,244,274,305,335,366,397};
+  algorithm
+    when sample(0.9,1) then
+      d:=pre(d)+1;
+      mes:=pre(mes);
+      if d>=inicia[mes] then mes:=mes+1; end if;
+      x:=pre(x);
+      if fuente==1 then x[1:8]:=x[1:8]+r.y[1:8]; else x[1:8]:=x[1:8]+r.y[9:16]; end if;
+      x[9]:=x[9]+1;
+      if d>=182 then x[10]:=x[10]+(if fuente==1 then sum(r.y[1:8]) else sum(r.y[9:16])); end if;
+      llego:=pre(llego)+r.y[18];
+      A:=pre(A); b:=pre(b); yy:=pre(yy); n:=pre(n); sx:=pre(sx); sy:=pre(sy); sn:=pre(sn); antes:=pre(antes);
+      if r.y[17]>=0 then
+        if antes>=0 then
+          y:=antes+llego-r.y[17];
+          w:=if d<182 then 1 else 2;
+          if d<366 then
+            for i in 1:P loop
+              for j in 1:P loop A[w,i,j]:=A[w,i,j]+x[i]*x[j]; end for;
+              b[w,i]:=b[w,i]+x[i]*y;
+            end for;
+            yy[w]:=yy[w]+y*y;
+            n[w]:=n[w]+1;
+          end if;
+          for i in 1:P loop sx[mes,i]:=sx[mes,i]+x[i]; end for;
+          sy[mes]:=sy[mes]+y;
+          sn[mes]:=sn[mes]+1;
+          if d<366 then
+            w:=if llego>0 then 14 else 15;
+            for i in 1:P loop sx[w,i]:=sx[w,i]+x[i]; end for;
+            sy[w]:=sy[w]+y; sn[w]:=sn[w]+1;
+            w:=if x[1]+x[2]+x[3]+x[4]<1 then 16 else 17;
+            for i in 1:P loop sx[w,i]:=sx[w,i]+x[i]; end for;
+            sy[w]:=sy[w]+y; sn[w]:=sn[w]+1;
+          end if;
+        end if;
+        antes:=r.y[17];
+        x:=zeros(P);
+        llego:=0;
+      end if;
+    end when;
+    when terminal() then
+      reporteCafe(fuente,A,b,yy,n,sx,sy,sn,una,cada,dia1,sube);
+    end when;
+  end MedirCafe;
+
+  function reporteCafe
+    input Integer fuente; input Real A[2,:,:]; input Real b[2,:]; input Real yy[2]; input Real n[2]; input Real sx[:,:]; input Real sy[:]; input Real sn[:];
+    input Real una[:,:]; input Real cada[:,:]; input Real dia1[:,:]; input Real sube[:,:];
+  protected
+    String f="cafe_medidas.md";
+    constant String B[8]={"latte","capuchino","cortado","latte_frio","latte_avena","americano","espresso","cafe_del_dia"};
+    constant String M[17]={"ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic","ene 2025","intervalos con compra","intervalos sin compra","sin bebidas con leche","con bebidas con leche"};
+    Real k1[1]; Real m1[1]; Real k8[8]; Real m8[8]; Real k2[2]; Real m2[2]; Real k9[9]; Real m9[9]; Real k10[10]; Real m10[10]; Real e; Real r1; Real r8;
+    Real T1[size(una,1)] "dosis igual, medida en el primer semestre"; Real T8[size(una,1)]; Real T9[size(una,1)];
+    function pon input String t; input String f; algorithm Modelica.Utilities.Streams.print(t,f); end pon;
+    function g input Real v; output String s; algorithm s:=String(1000*v,significantDigits=4); end g;
+    function fuera "error típico en el segundo semestre, kg por intervalo"
+      input Real T[:]; input Real A[:,:]; input Real b[:]; input Real yy; input Real n; output Real e;
+    algorithm
+      e:=sqrt(max(0,(yy-2*(T*b)+T*(A*T))/n));
+    end fuera;
+  algorithm
+    pon("\n# Café, con las piezas "+(if fuente==1 then "preparadas (comandas)" else "cobradas (pos)")+"\n",f);
+    for w in 1:2 loop
+      pon("Semestre "+String(w)+": usaron "+String(sum(sy[6*w-5:6*w]))+" kg en "+String(sum(sx[6*w-5:6*w,1:8]))+" bebidas: "+g(sum(sy[6*w-5:6*w])/sum(sx[6*w-5:6*w,1:8]))+" g por bebida. Intervalos: "+String(n[w]),f);
+    end for;
+    (k1,m1,e):=cuantoUsa(A[1,:,:],b[1,:],yy[1],n[1],una); T1:=una*k1;
+    pon("\nUna dosis igual: "+g(k1[1])+" ± "+g(m1[1])+" g. Error ene-jun "+String(e)+" kg, jul-dic "+String(fuera(T1,A[2,:,:],b[2,:],yy[2],n[2])),f);
+    (k8,m8,e):=cuantoUsa(A[1,:,:],b[1,:],yy[1],n[1],cada); T8:=cada*k8;
+    pon("Dosis por tipo. Error ene-jun "+String(e)+", jul-dic "+String(fuera(T8,A[2,:,:],b[2,:],yy[2],n[2])),f);
+    for i in 1:8 loop pon("  "+B[i]+": "+g(k8[i])+" ± "+g(m8[i])+" g",f); end for;
+    (k2,m2,e):=cuantoUsa(A[1,:,:],b[1,:],yy[1],n[1],[una,dia1]);
+    pon("Una dosis igual más un gasto fijo por día: "+g(k2[1])+" ± "+g(m2[1])+" g y "+g(k2[2])+" ± "+g(m2[2])+" g por día. Error ene-jun "+String(e)+", jul-dic "+String(fuera([una,dia1]*k2,A[2,:,:],b[2,:],yy[2],n[2])),f);
+    (k9,m9,e):=cuantoUsa(A[1,:,:],b[1,:],yy[1],n[1],[cada,dia1]); T9:=[cada,dia1]*k9;
+    pon("Dosis por tipo más un gasto fijo por día: "+g(k9[9])+" ± "+g(m9[9])+" g por día. Error ene-jun "+String(e)+", jul-dic "+String(fuera(T9,A[2,:,:],b[2,:],yy[2],n[2])),f);
+    pon("\nCon todo 2024:",f);
+    (k2,m2,e):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[una,sube]);
+    pon("Dosis igual que cambia en julio: "+g(k2[1])+" ± "+g(m2[1])+" g, y desde julio "+g(k2[2])+" ± "+g(m2[2])+" g más. Error "+String(e),f);
+    (k9,m9,e):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[cada,sube]);
+    pon("Dosis por tipo que cambia en julio: desde julio "+g(k9[9])+" ± "+g(m9[9])+" g más. Error "+String(e),f);
+    (k9,m9,e):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[cada,dia1]);
+    pon("Dosis por tipo más gasto fijo: "+g(k9[9])+" ± "+g(m9[9])+" g por día. Error "+String(e),f);
+    for i in 1:8 loop pon("  "+B[i]+": "+g(k9[i])+" ± "+g(m9[i])+" g",f); end for;
+    (k10,m10,e):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[cada,dia1,sube]);
+    pon("Todo junto: gasto fijo "+g(k10[9])+" ± "+g(m10[9])+" g por día; desde julio "+g(k10[10])+" ± "+g(m10[10])+" g más. Error "+String(e),f);
+    pon("\n| | Intervalos | Café usado, kg | g por bebida | Falta explicar, kg: dosis igual | dosis por tipo | por tipo más fijo |\n| --- | --- | --- | --- | --- | --- | --- |",f);
+    for i in 1:17 loop
+      if sn[i]>0 then
+        pon("| "+M[i]+" | "+String(sn[i])+" | "+String(sy[i],significantDigits=4)+" | "+g(sy[i]/max(1,sum(sx[i,1:8])))+" | "+String(sy[i]-T1*sx[i,:],significantDigits=3)+" | "+String(sy[i]-T8*sx[i,:],significantDigits=3)+" | "+String(sy[i]-T9*sx[i,:],significantDigits=3)+" |",f);
+      end if;
+    end for;
+  end reporteCafe;
   annotation(uses(Modelica(version="4.0.0"),SystemDynamics(version="2.1.2")));
 end Cafeteria;

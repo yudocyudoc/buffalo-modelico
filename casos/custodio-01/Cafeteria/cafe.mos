@@ -1,0 +1,7 @@
+// Cuánto café usa cada bebida:  omc cafe.mos
+loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
+deleteFile("cafe_medidas.md");
+checkModel(Cafeteria.MedirCafe); getErrorString();
+r:=simulate(Cafeteria.MedirCafe,stopTime=396,numberOfIntervals=396,simflags="-override=fuente=1"); r.messages; getErrorString();
+r:=simulate(Cafeteria.MedirCafe,stopTime=396,numberOfIntervals=396,simflags="-override=fuente=2"); r.messages;
+readFile("cafe_medidas.md");
