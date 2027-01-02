@@ -71,7 +71,9 @@ Cambio de contribución durante los 28 días respecto a A0, con los costos y pre
 | III · Captación alta | +$8,678.90 | +$8,572.02 | −$106.88 |
 | II · Pan de dos días | +$43.42 | +$29.75 | −$13.67 |
 | II · Sensibilidad a carga | −$1,156.47 | −$1,168.40 | −$11.93 |
-| II · Sin compra de respaldo | −$690.95 | −$509.51 | +$181.44 |
+| II · Sin compra de respaldo | −$690.95 | −$509.51 | +$181.45 |
+
+Las diferencias se calcularon con las cifras sin redondear; pueden diferir en un centavo de la resta de las columnas impresas.
 
 **Lectura:** la misma inversión publicitaria tiene consecuencias económicas diferentes según cómo responda la clientela y cómo opere la cafetería. La variante de pan de dos días produce una ventaja de solo $43 con A1, inferior a los $250 que el dueño sintético considera una mejora material. En el escenario sin captación, la pérdida supera ampliamente su tolerancia hipotética de $2,000. No existe una alternativa de campaña que supere la continuidad en todas las condiciones exploradas.
 
@@ -161,6 +163,6 @@ La contribución incluye el ingreso cobrado menos compras devengadas al recibir,
 ### Nota de trazabilidad del ejercicio Buffalo
 
 - [Modelo operativo y resultados de la revisión](REVISION_NEON.md), rama custodio-01-campana; [ejecución OpenModelica](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53289103243).
-- [Adaptador P0 y fronteras condicionales](https://github.com/yudocyudoc/buffalo-lab/blob/d6e4f20/docs/ADAPTADOR_P0_CAMPANA.md). Los importes de la sección 3 provienen de la ejecución puntual posterior comunicada por Neon con los costos de prueba; las fronteras de pauta de la sección 4 se derivan como $10,000 + cambio de contribución. No se ejecutaron nuevas simulaciones.
+- [Adaptador P0 y fronteras condicionales](https://github.com/yudocyudoc/buffalo-lab/blob/d6e4f20/docs/ADAPTADOR_P0_CAMPANA.md). Los importes de la sección 3 provienen del [experimento del dueño sintético documentado y verificado por Neon](https://github.com/yudocyudoc/buffalo-lab/blob/f8afcb6f2ded9db407c9affb1c975b0a688971e3/docs/EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md), con los costos de prueba; las fronteras de pauta de la sección 4 se derivan como $10,000 + cambio de contribución. No se ejecutaron nuevas simulaciones.
 - OpenModelica: 2 contrastes retrospectivos y 21 corridas futuras (6 tripletas de exploración y 1 control nulo). El contraste físico de pan en stock no es evaluable. El adaptador validó 1,412,250 filas. Con costos hipotéticos, el núcleo v1.2 se evaluó por realización, W=[1], sin asignar probabilidades a la malla. Añade el filtro de admisibilidad y umbral de materialidad, pero no demuestra una ventaja adicional del mecanismo de riesgo frente a maximizar la contribución sujeto a esos dos filtros.
 - Se preservan los modelos y los resultados anteriores. No se gastaron avances de SDSC. La agrupación narrativa de las seis realizaciones es una decisión editorial de este informe, no un descubrimiento estadístico.
