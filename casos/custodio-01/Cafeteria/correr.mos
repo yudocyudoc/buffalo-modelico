@@ -2,9 +2,10 @@
 loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
 checkModel(Cafeteria.Historia); getErrorString();
 
-// 1. Medir
+// 1. Medir. Para volver a la referencia, sin gasto fijo de café: medidas_referencia.txt en lugar de medidas_cafe.txt
+r:=simulate(Cafeteria.MedirCafe,stopTime=396,numberOfIntervals=396); getErrorString();
 r:=simulate(Cafeteria.Medir,stopTime=396,numberOfIntervals=396); r.messages; getErrorString();
-m:=readFile("medidas.txt");
+m:=readFile("medidas.txt")+readFile("medidas_cafe.txt");
 t:="# Lo que mide OpenModelica en los registros\n\nCafé pedido más lo que había al cerrar: "+String(val(cierreCafe[1],396))+" a "+String(val(cierreCafe[2],396))+" kg. Más lo que había al abrir: "+String(val(abreCafe[1],396))+" a "+String(val(abreCafe[2],396))+" kg.\n";
 L1:=val(conLeche,396)/0.3; L2:=val(sinLeche,396)/0.3; A1:=val(conAvena,396)/0.3; A2:=val(sinAvena,396)/0.3;
 t:=t+"Punto de la leche según enero: de "+String(L1)+" a "+String(L2)+" L. Punto de la avena: de "+String(A1)+" a "+String(A2)+" L.\n";

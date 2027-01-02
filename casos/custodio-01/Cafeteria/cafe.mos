@@ -1,0 +1,32 @@
+// El café: qué lo gasta y si eso corrige el modelo.  omc cafe.mos
+loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
+deleteFile("cafe_medidas.md");
+checkModel(Cafeteria.MedirCafe); checkModel(Cafeteria.Historia); getErrorString();
+r:=simulate(Cafeteria.MedirCafe,stopTime=396,numberOfIntervals=396,simflags="-override=fuente=1"); r.messages; getErrorString();
+r:=simulate(Cafeteria.MedirCafe,stopTime=396,numberOfIntervals=396,simflags="-override=fuente=2"); r.messages;
+r:=simulate(Cafeteria.Medir,stopTime=396,numberOfIntervals=396);
+m:=readFile("medidas.txt"); c0:=readFile("medidas_referencia.txt"); c1:=readFile("medidas_cafe.txt"); print(c0+c1);
+pts:="puntoLeche=51.6667\npuntoAvena=9.16667\n";
+caso:={"referencia: todo el café va en las bebidas","con gasto fijo por día","referencia, con las bebidas registradas","con gasto fijo, con las bebidas registradas"};
+pone:={c0,c1,c0+"venta.segunRegistro=1\n",c1+"venta.segunRegistro=1\n"};
+t:="# ¿Corrige el café?\n\nJulio a diciembre de 2024, corriendo solo desde el 1 de enero\n\n| Modelo | Café al cerrar, se aparta kg | Pedidos | En la misma noche | Registros |\n| --- | --- | --- | --- | --- |\n";
+u:="\n| Se aparta, kg | ene | feb | mar | abr | may | jun | jul | ago | sep | oct | nov | dic | ene 2025 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n";
+for i in 1:4 loop
+  writeFile("caso.txt",m+pts+pone[i]);
+  r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+  if i==1 then print(r.messages); print(getErrorString()); end if;
+  t:=t+"| "+caso[i]+" | "+String(val(aparta[1],396)/val(noches[3],396))+" | "+String(val(mod[7],396))+" | "+String(val(misma,396))+" | "+String(val(reg[7],396))+" |\n";
+  u:=u+"| "+caso[i]+" | "+String(val(cafeMes[1],396)/val(cafeNoches[1],396),significantDigits=2)+" | "+String(val(cafeMes[2],396)/val(cafeNoches[2],396),significantDigits=2)+" | "+String(val(cafeMes[3],396)/val(cafeNoches[3],396),significantDigits=2)+" | "+String(val(cafeMes[4],396)/val(cafeNoches[4],396),significantDigits=2)+" | "+String(val(cafeMes[5],396)/val(cafeNoches[5],396),significantDigits=2)+" | "+String(val(cafeMes[6],396)/val(cafeNoches[6],396),significantDigits=2)+" | "+String(val(cafeMes[7],396)/val(cafeNoches[7],396),significantDigits=2)+" | "+String(val(cafeMes[8],396)/val(cafeNoches[8],396),significantDigits=2)+" | "+String(val(cafeMes[9],396)/val(cafeNoches[9],396),significantDigits=2)+" | "+String(val(cafeMes[10],396)/val(cafeNoches[10],396),significantDigits=2)+" | "+String(val(cafeMes[11],396)/val(cafeNoches[11],396),significantDigits=2)+" | "+String(val(cafeMes[12],396)/val(cafeNoches[12],396),significantDigits=2)+" | "+String(val(cafeMes[13],396)/val(cafeNoches[13],396),significantDigits=2)+" |\n";
+end for;
+v:="\n# ¿Cambia la evaluación de las reglas?\n\nCon la gente de 2024\n\n| Regla | Café | Venta, MXN por día | Sin leche, % del tiempo | Sin café, % del tiempo |\n| --- | --- | --- | --- | --- |\n";
+regla:={"la original","todo al 30 %","todo al 40 %","todo al 50 %","solo leche y avena al 30 %"};
+pr:={"factor=1\nfactorOtros=1\n","factor=0.3\nfactorOtros=0.3\n","factor=0.4\nfactorOtros=0.4\n","factor=0.5\nfactorOtros=0.5\n","factor=0.3\nfactorOtros=1\n"};
+cc:={c0,c1}; cn:={"referencia","con gasto fijo"};
+for i in 1:5 loop
+  for j in 1:2 loop
+    writeFile("caso.txt",m+pts+cc[j]+"del=0\nal=365\ndesde=0\n"+pr[i]);
+    r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+    v:=v+"| "+regla[i]+" | "+cn[j]+" | "+String(val(mod[4],396)/366)+" | "+String(val(venta.sinLeche,366)/3.66)+" | "+String(val(venta.sinCafe,366)/3.66)+" |\n";
+  end for;
+end for;
+writeFile("cafe_modelo.md",t+u+v); print(t+u+v); getErrorString();

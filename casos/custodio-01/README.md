@@ -79,13 +79,13 @@ Modelo de niveles y flujos, completo en OpenModelica: [Cafeteria](Cafeteria/READ
 | Simulación con la gente de 2024 | Venta, MXN por día | Leche perdida, L por día | Sin leche | Sin avena | Sin café |
 | --- | --- | --- | --- | --- | --- |
 | La original | 6,514 | 27.6 | 33 % | 50 % | 0 % |
-| Todo al 30 %, lo aplicado en enero | 7,417 | 3.1 | 2 % | 30 % | 8 % |
-| Todo al 40 % | 7,826 | 5.5 | 4 % | 26 % | 2 % |
+| Todo al 30 %, lo aplicado en enero | 7,430 | 3.1 | 2 % | 31 % | 8 % |
+| Todo al 40 % | 7,832 | 5.5 | 4 % | 27 % | 2 % |
 | Solo leche y avena al 30 % | 8,069 | 2.3 | 1 % | 31 % | 0 % |
 | Cada noche, sin contar lo que caduca | 8,400 | 1.5 | 0 % | 1 % | 0 % |
 
-- **Corresponde:** medido con enero a junio de 2024, acierta todos los días con y sin leche de julio a diciembre (175 de 175) y se aparta 6 % en la venta diaria. El café se desfasa unos días.
-- **Con 2024 no se podía asegurar que el cambio funcionaría.** El punto de la leche no se ve en esa historia, y con un punto de 0 a 40 L quedaban de 9 a 4 noches sin leche de 25.
+- **Corresponde:** medido con enero a junio de 2024, acierta todos los días con y sin leche de julio a diciembre (175 de 175) y se aparta 6 % en la venta diaria. Cada día se gastan unos 377 g de café que no se venden; al agregarlos, el café corresponde el año completo.
+- **Con 2024 no se podía asegurar que el cambio funcionaría.** El punto de la leche no se ve en esa historia, y con un punto de 0 a 40 L quedaban de 9 a 3 noches sin leche de 25.
 - **El problema de fondo:** al cerrar, la regla cuenta leche que caduca esa noche.
 - La [predicción 3](prediccion_3.json), para 28 días al 40 %, está **sin ejecutar**. Se hizo con la versión anterior del modelo (revisión `7720fe3`, retirada); hay que rehacerla con `Cafeteria` antes de usarla.
 

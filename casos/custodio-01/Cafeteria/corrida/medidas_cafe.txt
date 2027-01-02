@@ -1,0 +1,3 @@
+venta.cafePorBebida=0.0180833235918
+cafe.fijo.porDia=0.37744235875
+cafe0=16.4996918619
