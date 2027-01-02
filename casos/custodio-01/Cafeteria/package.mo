@@ -721,7 +721,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       Real a; Real h;
     algorithm
       a:=100*(exp(b)-1); h:=100*exp(b)*2*e;
-      s:=(if a>=0 then "+" else "")+String(a,".1f")+" (±"+String(h,".1f")+")";
+      s:=(if a>=0 then "+" else "")+String(a,format=".1f")+" (±"+String(h,format=".1f")+")";
     end pct;
 
     function tramo "1 en los días desde a hasta b, contados desde 0"
@@ -776,13 +776,13 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       infla:=max(1,e18[1]^2/(rmin/(n-15)*1/(mejor*(396-mejor)/396)));
       lo:=mejor; hi:=mejor;
       for s in 60:380 loop if (perfil[s]/rmin-1)*(n-15)<3.84*infla then lo:=min(lo,s); hi:=max(hi,s); end if; end for;
-      pon("Escalón: empieza el día "+String(mejor)+" (0 es el 1 de enero de 2024; 301, el 28 de octubre), entre "+String(lo)+" y "+String(hi)+". Tamaño "+pct(b18[1],e18[1])+" %. Las semanas inflan la varianza "+String(infla,".1f")+" veces.\n\n| Forma | Explica de lo que el calendario no explica, % |\n| --- | --- |\n| Escalón que dura hasta hoy | "+String(100*(1-rmin/r0),".1f")+" |",salida);
+      pon("Escalón: empieza el día "+String(mejor)+" (0 es el 1 de enero de 2024; 301, el 28 de octubre), entre "+String(lo)+" y "+String(hi)+". Tamaño "+pct(b18[1],e18[1])+" %. Las semanas inflan la varianza "+String(infla,format=".1f")+" veces.\n\n| Forma | Explica de lo que el calendario no explica, % |\n| --- | --- |\n| Escalón que dura hasta hoy | "+String(100*(1-rmin/r0),format=".1f")+" |",salida);
       r1:=1e9; for s in 60:300 loop for f in 1:N loop x1[f]:=max(0,f-1-s)/100; end for; (b15,e15,rss,n,u):=ajusta([X,matrix(x1)],y,todo); if rss<r1 then r1:=rss; lo:=s; end if; end for;
-      pon("| Rampa desde el día "+String(lo)+" | "+String(100*(1-r1/r0),".1f")+" |",salida);
+      pon("| Rampa desde el día "+String(lo)+" | "+String(100*(1-r1/r0),format=".1f")+" |",salida);
       for f in 1:N loop x1[f]:=(f-1)/365; end for; (b15,e15,rss,n,u):=ajusta([X,matrix(x1)],y,todo);
-      pon("| Baja pareja todo el año | "+String(100*(1-rss/r0),".1f")+" |",salida);
+      pon("| Baja pareja todo el año | "+String(100*(1-rss/r0),format=".1f")+" |",salida);
       for i in 1:5 loop for f in 1:N loop x1[f]:=1-exp(-(f-1)/tau[i]); end for; (b15,e15,rss,n,u):=ajusta([X,matrix(x1)],y,todo);
-        pon("| Desgaste constante desde enero, con memoria de "+String(integer(tau[i]))+" días | "+String(100*(1-rss/r0),".1f")+" (cambio "+pct(b15[15],e15[15])+" %) |",salida); end for;
+        pon("| Desgaste constante desde enero, con memoria de "+String(integer(tau[i]))+" días | "+String(100*(1-rss/r0),format=".1f")+" (cambio "+pct(b15[15],e15[15])+" %) |",salida); end for;
       for f in 1:N loop x1[f]:=(f-1)/365; end for; (b15,e15,rss,n,u):=ajusta([X,matrix(x1)],y,antes);
       pon("\nDe enero a octubre, antes de la caída, la tendencia es "+pct(b15[15],e15[15])+" % por año.",salida);
 
@@ -793,13 +793,13 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       racha:=0; peor:=0; for s in 1:43 loop if W[s]<0 then racha:=racha+1; peor:=max(peor,racha); else racha:=0; end if; end for;
       minimo:=1e9; maximo:=-1e9; for s in 1:37 loop a:=sum(W[s:s+6])/7; minimo:=min(minimo,a); maximo:=max(maximo,a); end for;
       racha:=0; for s in 44:57 loop if W[s]<0 then racha:=racha+1; end if; end for;
-      pon("Siete semanas seguidas, promedio contra lo esperado. De enero a octubre: de "+String(100*(exp(minimo)-1),".1f")+" a "+String(100*(exp(maximo)-1),".1f")+" %. Del 28 de octubre al 15 de diciembre: "+String(100*(exp(sum(W[44:50])/7)-1),".1f")+" %.\nRacha más larga por debajo de lo esperado antes: "+String(peor)+" semanas. Desde el 28 de octubre: "+String(racha)+" de 14 semanas por debajo.",salida);
+      pon("Siete semanas seguidas, promedio contra lo esperado. De enero a octubre: de "+String(100*(exp(minimo)-1),format=".1f")+" a "+String(100*(exp(maximo)-1),format=".1f")+" %. Del 28 de octubre al 15 de diciembre: "+String(100*(exp(sum(W[44:50])/7)-1),format=".1f")+" %.\nRacha más larga por debajo de lo esperado antes: "+String(peor)+" semanas. Desde el 28 de octubre: "+String(racha)+" de 14 semanas por debajo.",salida);
 
       pon("\n## Explicaciones rivales\n",salida);
       for f in 1:N loop x1[f]:=(T[f,5]-24)/10; x2[f]:=x1[f]^2; end for;
       (b16,e16,rss,n,u):=ajusta([X,matrix(x1),matrix(x2)],y,antes); a:=0; c:=0;
       for f in 302:350 loop a:=a+(b16[15]*x1[f]+b16[16]*x2[f])/49; end for; for f in 1:301 loop c:=c+(b16[15]*x1[f]+b16[16]*x2[f])/301; end for;
-      pon("- Temperatura: por lo visto de enero a octubre, la de noviembre cambiaría las entradas "+String(100*(exp(a-c)-1),".1f")+" %.",salida);
+      pon("- Temperatura: por lo visto de enero a octubre, la de noviembre cambiaría las entradas "+String(100*(exp(a-c)-1),format=".1f")+" %.",salida);
       for f in 1:N loop sel[f]:=(f-1>=6 and f-1<=29) or f-1>=372; end for; P[:,1]:=tramo(N,372,395);
       (b15,e15,rss,n,u):=ajusta([X,P[:,1:1]],y,sel);
       pon("- Temporada: 7 a 30 de enero de 2025 contra 7 a 30 de enero de 2024, "+pct(b15[15],e15[15])+" %.",salida);
@@ -812,12 +812,12 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
         for f in 29:301 loop mu:=mu+x1[f]/273; end for; for f in 29:301 loop sd:=sd+(x1[f]-mu)^2/272; end for; sd:=sqrt(sd);
         for f in 1:N loop x1[f]:=if f>=29 then (x1[f]-mu)/sd else 0; sel[f]:=f>=29 and f<=301; end for;
         (b15,e15,rss,n,u):=ajusta([X,matrix(x1)],y,sel); a:=0; for f in 302:350 loop a:=a+x1[f]/49; end for;
-        pon("  - "+(if h==1 then "fila" elseif h==2 then "mesas llenas" else "días sin leche")+": una desviación más, "+pct(b15[15],e15[15])+" % de entradas; en noviembre estaba a "+String(a,".1f")+" desviaciones, explicaría "+String(100*(exp(a*b15[15])-1),".1f")+" %",salida);
+        pon("  - "+(if h==1 then "fila" elseif h==2 then "mesas llenas" else "días sin leche")+": una desviación más, "+pct(b15[15],e15[15])+" % de entradas; en noviembre estaba a "+String(a,format=".1f")+" desviaciones, explicaría "+String(100*(exp(a*b15[15])-1),format=".1f")+" %",salida);
       end for;
       a:=0; c:=0; mu:=0; sd:=0; r0:=0; n:=0;
       for f in 367:394 loop if lab[f] then n:=n+1; a:=a+log(T[f,17]); c:=c+y[f]; end if; end for; a:=a/n; c:=c/n;
       for f in 367:394 loop if lab[f] then mu:=mu+(log(T[f,17])-a)^2; sd:=sd+(y[f]-c)^2; r0:=r0+(log(T[f,17])-a)*(y[f]-c); end if; end for;
-      pon("- Calle, 1 a 28 de enero de 2025, lunes a sábado: los peatones varían "+String(100*sqrt(mu/(n-1)),".1f")+" % de un día a otro y las entradas "+String(100*sqrt(sd/(n-1)),".1f")+" %; correlación "+String(r0/sqrt(mu*sd),".2f")+" en "+String(n)+" días. Antes de enero no hay conteo.",salida);
+      pon("- Calle, 1 a 28 de enero de 2025, lunes a sábado: los peatones varían "+String(100*sqrt(mu/(n-1)),format=".1f")+" % de un día a otro y las entradas "+String(100*sqrt(sd/(n-1)),format=".1f")+" %; correlación "+String(r0/sqrt(mu*sd),format=".2f")+" en "+String(n)+" días. Antes de enero no hay conteo.",salida);
 
       // por semana, para graficar en OMPlot
       B:=zeros(57,2);
@@ -827,7 +827,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
         for s in 1:57 loop c:=0; for f in 7*s-6:min(N,7*s) loop if lab[f] then B[s,h]:=B[s,h]+u[f]; c:=c+1; end if; end for; B[s,h]:=if c>0 then B[s,h]/c else B[s-1,h]; end for;
       end for;
       pon("#1\ndouble semanas(57,4)",semanas);
-      for s in 1:57 loop pon(String(7*(s-1))+" "+String(100*exp(W[s]),".3f")+" "+String(100*exp(B[s,1]),".3f")+" "+String(100*exp(B[s,2]),".3f"),semanas); end for;
+      for s in 1:57 loop pon(String(7*(s-1))+" "+String(100*exp(W[s]),format=".3f")+" "+String(100*exp(B[s,1]),format=".3f")+" "+String(100*exp(B[s,2]),format=".3f"),semanas); end for;
       ok:=true;
     end investigar;
 
