@@ -29,6 +29,9 @@ Dosis por tipo más gasto fijo: 394.9 ± 135.6 g por día. Error 0.37159
   americano: 18.01 ± 5.782 g
   espresso: 11.99 ± 10.21 g
   cafe_del_dia: 38.49 ± 46.96 g
+Una dosis igual más gasto fijo: 18.6 ± 1.004 g y 334.8 ± 94.73 g por día. Error 0.379296. ¿Hacen falta dosis distintas? F = 3.08325
+  y si además cambia en julio: gasto fijo 327.9 ± 96.41 g por día, desde julio 0.3233 ± 0.829 g más por bebida
+  y si además hay café de lote en temporada: gasto fijo 320 ± 96.39 g por día, en temporada 93.26 ± 118.9 g más por día
 Todo junto: gasto fijo 393.7 ± 139.9 g por día; desde julio 0.03035 ± 0.8343 g más. Error 0.372133
 
 | | Intervalos | Café usado, kg | g por bebida | Falta explicar, kg: dosis igual | dosis por tipo | por tipo más fijo |
@@ -81,6 +84,9 @@ Dosis por tipo más gasto fijo: 389.6 ± 135 g por día. Error 0.370129
   americano: 17.86 ± 5.886 g
   espresso: 13.15 ± 10.25 g
   cafe_del_dia: 39.24 ± 46.78 g
+Una dosis igual más gasto fijo: 18.64 ± 1.003 g y 334.6 ± 94.54 g por día. Error 0.378654. ¿Hacen falta dosis distintas? F = 3.31633
+  y si además cambia en julio: gasto fijo 327.4 ± 96.23 g por día, desde julio 0.3367 ± 0.8291 g más por bebida
+  y si además hay café de lote en temporada: gasto fijo 319.3 ± 96.2 g por día, en temporada 96.45 ± 118.7 g más por día
 Todo junto: gasto fijo 388.3 ± 139.2 g por día; desde julio 0.0334 ± 0.8328 g más. Error 0.37067
 
 | | Intervalos | Café usado, kg | g por bebida | Falta explicar, kg: dosis igual | dosis por tipo | por tipo más fijo |
