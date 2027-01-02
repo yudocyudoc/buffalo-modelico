@@ -57,6 +57,7 @@ Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica
 | Trabajo | Qué contiene |
 |---|---|
 | [Custodio 01 · Un día de cada tres, sin leche](casos/custodio-01/README.md) | Un año de una cafetería sintética consultada solo por la API: evidencia, predicciones, cambio aplicado y resultado |
+| [C-02 · La leche, la avena y el café como existencias](casos/custodio-01/c_02_abasto.ipynb) | El abasto de ese negocio en OpenModelica: historia, mecanismos rivales, contraste con el cambio, reglas de pedido y una predicción sin ejecutar |
 | [Por qué fallaron M-03 y M-04](docs/diagnosticos_m03_m04/README.md) | Lo que se averiguó después de ejecutar [M-03](m_03_caja_corresponde.ipynb) y [M-04](m_04_por_que_regresa.ipynb) |
 
 ## Resultado inicial

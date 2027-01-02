@@ -1,0 +1,126 @@
+{
+ "caso": "custodio-01",
+ "numero": 3,
+ "estado": "CONGELADA, SIN EJECUTAR",
+ "escrita": "2027-01-01",
+ "corte_de_los_datos": "2025-01-30",
+ "accion": {
+  "dias": 28,
+  "accion": "abasto",
+  "plan": {
+   "punto_factor": 0.4,
+   "meta_factor": 0.4
+  }
+ },
+ "del": "2025-01-31",
+ "al": "2025-02-27",
+ "modelo": "casos/custodio-01/modelo/Abasto.mo",
+ "modelo_sha256": "d89adcee1084d82f492eee71b1e68a0843319c16e9f5d56887e3f02eadb35e6d",
+ "parametros_medidos_en": "enero a junio de 2024, salvo los puntos de leche y avena, acotados con enero de 2025",
+ "punto_leche_L": [
+  48.3,
+  55.0
+ ],
+ "punto_avena_L": [
+  8.3,
+  10.0
+ ],
+ "gente": "la de los últimos 28 días, por 0.85, 1 y 1.15",
+ "venta": "rango del modelo por lo que se han apartado los registros en tramos de 28 días de 2024: 0.979 a 1.051",
+ "dias": "rango del modelo más un día por lado, que es lo que se apartó la avena en enero",
+ "prediccion": {
+  "Días con leche en cero al cerrar": [
+   0.0,
+   4.0
+  ],
+  "Días sin una sola bebida con leche": [
+   0.0,
+   4.0
+  ],
+  "Días con café en cero al cerrar": [
+   0.0,
+   6.0
+  ],
+  "Días con avena en cero al cerrar": [
+   9.0,
+   13.0
+  ],
+  "Leche comprada, L por día": [
+   16.1,
+   18.8
+  ],
+  "Leche perdida, L por día": [
+   5.2,
+   6.8
+  ],
+  "Venta por persona que entra, MXN": [
+   55.2,
+   65.7
+  ]
+ },
+ "si_se_siguiera_en_0.3": {
+  "Días con leche en cero al cerrar": [
+   0.0,
+   2.0
+  ],
+  "Días sin una sola bebida con leche": [
+   0.0,
+   2.0
+  ],
+  "Días con café en cero al cerrar": [
+   4.0,
+   9.0
+  ],
+  "Días con avena en cero al cerrar": [
+   10.0,
+   18.0
+  ],
+  "Leche comprada, L por día": [
+   13.5,
+   15.8
+  ],
+  "Leche perdida, L por día": [
+   2.6,
+   3.8
+  ],
+  "Venta por persona que entra, MXN": [
+   53.8,
+   64.4
+  ]
+ },
+ "si_pidieran_al_abrir": {
+  "Días con leche en cero al cerrar": [
+   7.0,
+   9.0
+  ],
+  "Días sin una sola bebida con leche": [
+   8.0,
+   10.0
+  ],
+  "Días con café en cero al cerrar": [
+   1.0,
+   7.0
+  ],
+  "Días con avena en cero al cerrar": [
+   13.0,
+   16.0
+  ],
+  "Leche comprada, L por día": [
+   13.5,
+   13.7
+  ],
+  "Leche perdida, L por día": [
+   4.2,
+   6.1
+  ],
+  "Venta por persona que entra, MXN": [
+   47.8,
+   54.7
+  ]
+ },
+ "venta_contra_seguir_en_0.3_pct": [
+  -3.5,
+  8.5
+ ],
+ "falla_si": "algún renglón de la predicción queda fuera de su rango"
+}
