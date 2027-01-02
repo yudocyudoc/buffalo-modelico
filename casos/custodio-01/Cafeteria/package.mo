@@ -113,6 +113,56 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     annotation(preferredView="diagram",Diagram(coordinateSystem(extent={{-180,-120},{180,130}})),Icon(graphics={Rectangle(extent={{-100,70},{100,-70}},lineColor={95,0,191},lineThickness=0.5,fillColor={232,239,250},fillPattern=FillPattern.Solid),Text(extent={{-96,30},{96,-30}},textString="%name")}));
   end Insumo;
 
+  block Fijo "Se usa cada día que abren, se venda o no"
+    parameter Real porDia=0 "kg por día; 0 es el modelo de referencia" annotation(Evaluate=false);
+    Modelica.Blocks.Interfaces.RealInput existencia annotation(Placement(transformation(extent={{-120,20},{-80,60}}),iconTransformation(extent={{-120,30},{-100,50}})));
+    Modelica.Blocks.Interfaces.RealOutput gasto "kg/día" annotation(Placement(transformation(origin={0,110},extent={{-10,-10},{10,10}},rotation=90)));
+    Real gastado(start=0,fixed=true) "kg, desde el inicio";
+    discrete Boolean abierto(start=true,fixed=true);
+    Boolean cierra=sample(cierre,1);
+    Boolean abre=sample(1,1);
+  equation
+    when {abre,cierra} then
+      abierto=abre;
+    end when;
+    gasto=if abierto and existencia>0.01 then porDia/cierre else 0;
+    der(gastado)=gasto;
+    annotation(Icon(graphics={Rectangle(extent={{-100,100},{100,-100}},lineColor={0,0,0},fillColor={235,228,216},fillPattern=FillPattern.Solid),Text(extent={{-96,50},{96,0}},textString="%name"),Text(extent={{-96,-10},{96,-50}},textString="cada día abierto",textColor={90,90,90})}));
+  end Fijo;
+
+  model InsumoCafe "Café: un nivel, una entrada y dos salidas, lo que llevan las bebidas y lo que se usa sin venderse"
+    parameter Real inicial=0 "lo que hay al abrir el primer día" annotation(Evaluate=false);
+    Modelica.Blocks.Interfaces.RealInput piden "kg/día" annotation(Placement(transformation(origin={60,120},extent={{-10,-10},{10,10}},rotation=-90),iconTransformation(extent={{-120,30},{-100,50}})));
+    Modelica.Blocks.Interfaces.RealInput factor annotation(Placement(transformation(extent={{-180,-110},{-160,-90}}),iconTransformation(extent={{-120,-50},{-100,-30}})));
+    Modelica.Blocks.Interfaces.RealOutput hay "kg" annotation(Placement(transformation(extent={{160,-110},{180,-90}}),iconTransformation(extent={{100,-10},{120,10}})));
+    SystemDynamics.Sources.Source proveedor annotation(Placement(transformation(extent={{-170,10},{-150,30}})));
+    SystemDynamics.Rates.Rate_1 recepcion annotation(Placement(transformation(extent={{-130,0},{-90,40}})));
+    SystemDynamics.Levels.Level2b existencia(x0=inicial) annotation(Placement(transformation(extent={{-50,-10},{10,50}})));
+    SystemDynamics.Rates.Rate_1 uso annotation(Placement(transformation(extent={{40,90},{80,50}})));
+    SystemDynamics.Sources.Sink bebidas annotation(Placement(transformation(extent={{110,60},{130,80}})));
+    SystemDynamics.Rates.Rate_1 sinVender annotation(Placement(transformation(extent={{40,-20},{80,20}})));
+    SystemDynamics.Sources.Sink sinCobrar annotation(Placement(transformation(extent={{110,-10},{130,10}})));
+    Encargado encargado(alAbrir0=inicial) annotation(Placement(transformation(extent={{-130,-80},{-90,-40}})));
+    Fijo fijo annotation(Placement(transformation(extent={{40,-80},{80,-40}})));
+    Modelica.Blocks.Sources.Constant noCaduca(k=0) annotation(Placement(transformation(extent={{-174,-76},{-158,-60}})));
+  equation
+    connect(proveedor.MassInPort1,recepcion.y) annotation(Line(points={{-149,20},{-120,20}},color={95,0,191}));
+    connect(recepcion.y1,existencia.u1) annotation(Line(points={{-100,20},{-53,20}},color={95,0,191}));
+    connect(uso.y,existencia.u2) annotation(Line(points={{50,70},{26,70},{26,32},{13,32}},color={95,0,191}));
+    connect(uso.y1,bebidas.MassInPort1) annotation(Line(points={{70,70},{109,70}},color={95,0,191}));
+    connect(sinVender.y,existencia.u3) annotation(Line(points={{50,0},{26,0},{26,8},{13,8}},color={95,0,191}));
+    connect(sinVender.y1,sinCobrar.MassInPort1) annotation(Line(points={{70,0},{109,0}},color={95,0,191}));
+    connect(piden,uso.u) annotation(Line(points={{60,120},{60,91}},color={0,0,127}));
+    connect(encargado.recepcion,recepcion.u) annotation(Line(points={{-110,-38},{-110,-1}},color={0,0,127}));
+    connect(fijo.gasto,sinVender.u) annotation(Line(points={{60,-38},{60,-21}},color={0,0,127}));
+    connect(existencia.y3,encargado.existencia) annotation(Line(points={{-42.5,0.5},{-42.5,-28},{-146,-28},{-146,-52},{-132,-52}},color={0,0,127}));
+    connect(existencia.y1,fijo.existencia) annotation(Line(points={{2.5,0.5},{2.5,-52},{38,-52}},color={0,0,127}));
+    connect(noCaduca.y,encargado.porCaducar) annotation(Line(points={{-157.2,-68},{-132,-68}},color={0,0,127}));
+    connect(factor,encargado.factor) annotation(Line(points={{-170,-100},{-110,-100},{-110,-82}},color={0,0,127}));
+    connect(existencia.y2,hay) annotation(Line(points={{-20,0.5},{-20,-100},{170,-100}},color={0,0,127}));
+    annotation(preferredView="diagram",Diagram(coordinateSystem(extent={{-180,-120},{180,130}})),Icon(graphics={Rectangle(extent={{-100,70},{100,-70}},lineColor={95,0,191},lineThickness=0.5,fillColor={232,239,250},fillPattern=FillPattern.Solid),Text(extent={{-96,30},{96,-30}},textString="%name")}));
+  end InsumoCafe;
+
   block Venta "Lo que piden quienes entran, mientras haya con qué"
     parameter Real quiereLeche=-1 "bebidas con leche por persona que entra" annotation(Evaluate=false);
     parameter Real quiereAvena=-1 annotation(Evaluate=false);
@@ -122,11 +172,13 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     parameter Real avenaPorBebida=-1 "L" annotation(Evaluate=false);
     parameter Real cafePorBebida=-1 "kg" annotation(Evaluate=false);
     parameter Real vasosPorBebida=-1 annotation(Evaluate=false);
+    parameter Integer segunRegistro=0 "1: el café se gasta con las bebidas registradas, para aislar el error de la venta" annotation(Evaluate=false);
     parameter Real precioLeche=-1 "MXN" annotation(Evaluate=false);
     parameter Real precioAvena=-1 annotation(Evaluate=false);
     parameter Real precioSolas=-1 annotation(Evaluate=false);
     parameter Real precioComida=-1 annotation(Evaluate=false);
     Modelica.Blocks.Interfaces.RealInput entran "personas ese día" annotation(Placement(transformation(extent={{-120,-10},{-100,10}})));
+    Modelica.Blocks.Interfaces.RealInput registradas "bebidas de ese día en los registros" annotation(Placement(transformation(extent={{-120,-70},{-100,-50}})));
     Modelica.Blocks.Interfaces.RealInput hayLeche annotation(Placement(transformation(origin={-60,-110},extent={{-10,-10},{10,10}},rotation=90)));
     Modelica.Blocks.Interfaces.RealInput hayAvena annotation(Placement(transformation(origin={0,-110},extent={{-10,-10},{10,10}},rotation=90)));
     Modelica.Blocks.Interfaces.RealInput hayCafe annotation(Placement(transformation(origin={60,-110},extent={{-10,-10},{10,10}},rotation=90)));
@@ -158,7 +210,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     solas=if cafe then quiereSolas*llegan else 0;
     usoLeche=lechePorBebida*conLeche;
     usoAvena=avenaPorBebida*conAvena;
-    usoCafe=cafePorBebida*(conLeche+conAvena+solas);
+    usoCafe=cafePorBebida*(if segunRegistro==1 then (if abierto and cafe then registradas/cierre else 0) else conLeche+conAvena+solas);
     usoVasos=vasosPorBebida*(conLeche+conAvena+solas);
     der(vendido)=precioLeche*conLeche+precioAvena*conAvena+precioSolas*solas+precioComida*quiereComida*llegan;
     der(sinLeche)=if abierto and not leche then 1/cierre else 0;
@@ -188,12 +240,17 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     Venta venta annotation(Placement(transformation(extent={{-90,35},{-30,95}})));
     Insumo leche(encargado(tope=topeLeche,punto=puntoLeche,demora=1),vida(perdida=1)) annotation(Placement(transformation(extent={{50,90},{110,130}})));
     Insumo avena(inicial=avena0,encargado(tope=topeAvena,punto=puntoAvena,demora=2),vida(perdida=1,llego0=avena0)) annotation(Placement(transformation(extent={{50,40},{110,80}})));
-    Insumo cafe(inicial=cafe0,encargado(tope=topeCafe,punto=puntoCafe,demora=2),vida(perdida=0)) annotation(Placement(transformation(extent={{50,-10},{110,30}})));
+    Modelica.Blocks.Math.Add3 bebidas "registradas ese día" annotation(Placement(transformation(extent={{-130,20},{-110,40}})));
+    InsumoCafe cafe(inicial=cafe0,encargado(tope=topeCafe,punto=puntoCafe,demora=2)) annotation(Placement(transformation(extent={{50,-10},{110,30}})));
     Insumo vasos(inicial=vasos0,encargado(tope=topeVasos,punto=puntoVasos,demora=2),vida(perdida=0)) annotation(Placement(transformation(extent={{50,-60},{110,-20}})));
     Modelica.Blocks.Sources.Step politica(offset=1,height=factor-1,startTime=desde) "factor común" annotation(Placement(transformation(extent={{-180,-50},{-160,-30}})));
     Modelica.Blocks.Sources.Step politicaOtros(offset=1,height=factorOtros-1,startTime=desde) annotation(Placement(transformation(extent={{-180,-90},{-160,-70}})));
   equation
     connect(registros.y[1],entran.u) annotation(Line(points={{-148.5,65},{-132,65}},color={0,0,127}));
+    connect(registros.y[2],bebidas.u1) annotation(Line(points={{-148.5,65},{-142,65},{-142,38},{-132,38}},color={0,0,127}));
+    connect(registros.y[3],bebidas.u2) annotation(Line(points={{-148.5,65},{-142,65},{-142,30},{-132,30}},color={0,0,127}));
+    connect(registros.y[4],bebidas.u3) annotation(Line(points={{-148.5,65},{-142,65},{-142,22},{-132,22}},color={0,0,127}));
+    connect(bebidas.y,venta.registradas) annotation(Line(points={{-109,30},{-100,30},{-100,47},{-93,47}},color={0,0,127}));
     connect(entran.y,venta.entran) annotation(Line(points={{-109,65},{-93,65}},color={0,0,127}));
     connect(venta.usoLeche,leche.piden) annotation(Line(points={{-27,87.5},{10,87.5},{10,118},{47,118}},color={0,0,127}));
     connect(venta.usoAvena,avena.piden) annotation(Line(points={{-27,72.5},{10,72.5},{10,68},{47,68}},color={0,0,127}));
@@ -216,17 +273,19 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     constant String I[4]={"Leche","Avena","Cafe","Vasos"};
     constant String B[4]={"leche","avena","cafe","vasos"};
     String f="medidas.txt";
+    String g="medidas_referencia.txt";
   algorithm
     Modelica.Utilities.Files.removeFile(f);
+    Modelica.Utilities.Files.removeFile(g);
     for i in 1:4 loop
       Modelica.Utilities.Streams.print("venta.quiere"+Q[i]+"="+String(quiere[i],significantDigits=12),f);
       Modelica.Utilities.Streams.print("venta.precio"+Q[i]+"="+String(precio[i],significantDigits=12),f);
-      Modelica.Utilities.Streams.print("venta."+B[i]+"PorBebida="+String(porBebida[i],significantDigits=12),f);
+      Modelica.Utilities.Streams.print("venta."+B[i]+"PorBebida="+String(porBebida[i],significantDigits=12),if i==3 then g else f);
       Modelica.Utilities.Streams.print("tope"+I[i]+"="+String(tope[i],significantDigits=12),f);
       Modelica.Utilities.Streams.print("punto"+I[i]+"="+String((conPedido[i]+sinPedido[i])/2,significantDigits=12),f);
     end for;
     Modelica.Utilities.Streams.print("avena0="+String(tope[2],significantDigits=12),f);
-    Modelica.Utilities.Streams.print("cafe0="+String(inicio[3]+porBebida[3]*primer,significantDigits=12),f);
+    Modelica.Utilities.Streams.print("cafe0="+String(inicio[3]+porBebida[3]*primer,significantDigits=12),g);
     Modelica.Utilities.Streams.print("vasos0="+String(inicio[4]+porBebida[4]*primer,significantDigits=12),f);
     Modelica.Utilities.Streams.print("plano="+String(plano,significantDigits=12),f);
   end escribir;
@@ -317,10 +376,15 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     Real cafe_modelo(start=0,fixed=true) "kg al cerrar";
     Real iguales[2](each start=0,each fixed=true) "noches en que coinciden en si hay o no: leche, avena";
     Real noches[3](each start=0,each fixed=true) "noches con conteo: leche, avena, café";
+    Real cafeMes[13](each start=0,each fixed=true) "kg, suma por mes de lo que se aparta el café";
+    Real cafeNoches[13](each start=0,each fixed=true);
+    Real misma(start=0,fixed=true) "pedidos de café en la misma noche que los registros";
     Real aparta[3](each start=0,each fixed=true) "se aparta: café kg, venta MXN, venta plana MXN";
   protected
     Integer dia(start=-1,fixed=true);
     Real antes[6](each start=0,each fixed=true);
+    Integer mes(start=1,fixed=true);
+    constant Integer inicia[13]={31,60,91,121,152,182,213,244,274,305,335,366,397};
     Real hoy[6];
     Real contado[3];
     Real v;
@@ -329,6 +393,11 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       dia:=pre(dia)+1;
       hoy:={venta.vendido,leche.vida.recibido,leche.vida.perdido,cafe.encargado.pedidos,avena.vida.recibido,0};
       contado:={leche.encargado.contado,avena.encargado.contado,cafe.encargado.contado};
+      mes:=pre(mes);
+      if dia>=inicia[mes] then mes:=mes+1; end if;
+      cafeMes:=pre(cafeMes);
+      cafeNoches:=pre(cafeNoches);
+      if registros.y[12]>=0 then cafeMes[mes]:=cafeMes[mes]+abs(contado[3]-registros.y[12]); cafeNoches[mes]:=cafeNoches[mes]+1; end if;
       leche_modelo:=contado[1];
       cafe_modelo:=contado[3];
       if registros.y[10]>=0 then leche_registro:=registros.y[10]; end if;
@@ -353,6 +422,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
         mod[6]:=pre(mod[6])+hoy[3]-pre(antes[3]);
         reg[7]:=pre(reg[7])+(if registros.y[20]>0 then 1 else 0);
         mod[7]:=pre(mod[7])+hoy[4]-pre(antes[4]);
+        misma:=pre(misma)+(if registros.y[20]>0 and hoy[4]-pre(antes[4])>0 then 1 else 0);
         aparta[2]:=pre(aparta[2])+abs(hoy[1]-pre(antes[1])-v);
         aparta[3]:=pre(aparta[3])+abs(plano*registros.y[1]-v);
       end if;
@@ -384,11 +454,12 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
   model MedirCafe "¿Cuánto café usa cada bebida? Entre un conteo y el siguiente: lo que había, más lo que llegó, menos lo que queda"
     parameter Integer fuente=1 "1 piezas preparadas (comandas), 2 piezas cobradas (pos)" annotation(Evaluate=false);
     Modelica.Blocks.Sources.CombiTimeTable r(tableOnFile=true,tableName="cafe",fileName=Modelica.Utilities.Files.loadResource("modelica://Cafeteria/cafe.txt"),columns=2:20,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint);
-    constant Integer P=10 "ocho bebidas, días, y bebidas de julio en adelante";
-    constant Real una[P,1]=[1;1;1;1;1;1;1;1;0;0];
-    constant Real cada[P,8]=[identity(8);zeros(2,8)];
-    constant Real dia1[P,1]=[0;0;0;0;0;0;0;0;1;0];
-    constant Real sube[P,1]=[0;0;0;0;0;0;0;0;0;1];
+    constant Integer P=11 "ocho bebidas, días, bebidas de julio en adelante, días de temporada de café del día";
+    constant Real una[P,1]=[1;1;1;1;1;1;1;1;0;0;0];
+    constant Real cada[P,8]=[identity(8);zeros(3,8)];
+    constant Real dia1[P,1]=[0;0;0;0;0;0;0;0;1;0;0];
+    constant Real sube[P,1]=[0;0;0;0;0;0;0;0;0;1;0];
+    constant Real lote[P,1]=[0;0;0;0;0;0;0;0;0;0;1];
     constant Integer C=17 "trece meses, con compra, sin compra, sin bebidas de leche, con ellas";
     Real A[2,P,P](each start=0,each fixed=true);
     Real b[2,P](each start=0,each fixed=true);
@@ -415,6 +486,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       if fuente==1 then x[1:8]:=x[1:8]+r.y[1:8]; else x[1:8]:=x[1:8]+r.y[9:16]; end if;
       x[9]:=x[9]+1;
       if d>=182 then x[10]:=x[10]+(if fuente==1 then sum(r.y[1:8]) else sum(r.y[9:16])); end if;
+      if (d>=154 and d<=167) or (d>=196 and d<=209) or (d>=266 and d<=279) or d>=392 then x[11]:=x[11]+1; end if;
       llego:=pre(llego)+r.y[18];
       A:=pre(A); b:=pre(b); yy:=pre(yy); n:=pre(n); sx:=pre(sx); sy:=pre(sy); sn:=pre(sn); antes:=pre(antes);
       if r.y[17]>=0 then
@@ -447,18 +519,18 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       end if;
     end when;
     when terminal() then
-      reporteCafe(fuente,A,b,yy,n,sx,sy,sn,una,cada,dia1,sube);
+      reporteCafe(fuente,A,b,yy,n,sx,sy,sn,una,cada,dia1,sube,lote,r.y[17]);
     end when;
   end MedirCafe;
 
   function reporteCafe
     input Integer fuente; input Real A[2,:,:]; input Real b[2,:]; input Real yy[2]; input Real n[2]; input Real sx[:,:]; input Real sy[:]; input Real sn[:];
-    input Real una[:,:]; input Real cada[:,:]; input Real dia1[:,:]; input Real sube[:,:];
+    input Real una[:,:]; input Real cada[:,:]; input Real dia1[:,:]; input Real sube[:,:]; input Real lote[:,:]; input Real nada;
   protected
     String f="cafe_medidas.md";
     constant String B[8]={"latte","capuchino","cortado","latte_frio","latte_avena","americano","espresso","cafe_del_dia"};
     constant String M[17]={"ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic","ene 2025","intervalos con compra","intervalos sin compra","sin bebidas con leche","con bebidas con leche"};
-    Real k1[1]; Real m1[1]; Real k8[8]; Real m8[8]; Real k2[2]; Real m2[2]; Real k9[9]; Real m9[9]; Real k10[10]; Real m10[10]; Real e; Real r1; Real r8;
+    Real k1[1]; Real m1[1]; Real k8[8]; Real m8[8]; Real k2[2]; Real m2[2]; Real k9[9]; Real m9[9]; Real k10[10]; Real m10[10]; Real k3[3]; Real m3[3]; Real e; Real e2; Real r1; Real r8;
     Real T1[size(una,1)] "dosis igual, medida en el primer semestre"; Real T8[size(una,1)]; Real T9[size(una,1)];
     function pon input String t; input String f; algorithm Modelica.Utilities.Streams.print(t,f); end pon;
     function g input Real v; output String s; algorithm s:=String(1000*v,significantDigits=4); end g;
@@ -479,6 +551,10 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     for i in 1:8 loop pon("  "+B[i]+": "+g(k8[i])+" ± "+g(m8[i])+" g",f); end for;
     (k2,m2,e):=cuantoUsa(A[1,:,:],b[1,:],yy[1],n[1],[una,dia1]);
     pon("Una dosis igual más un gasto fijo por día: "+g(k2[1])+" ± "+g(m2[1])+" g y "+g(k2[2])+" ± "+g(m2[2])+" g por día. Error ene-jun "+String(e)+", jul-dic "+String(fuera([una,dia1]*k2,A[2,:,:],b[2,:],yy[2],n[2])),f);
+    if fuente==1 then
+      Modelica.Utilities.Files.removeFile("medidas_cafe.txt");
+      pon("venta.cafePorBebida="+String(k2[1],significantDigits=12)+"\ncafe.fijo.porDia="+String(k2[2],significantDigits=12)+"\ncafe0="+String(15.2+51*k2[1]+k2[2],significantDigits=12),"medidas_cafe.txt");
+    end if;
     (k9,m9,e):=cuantoUsa(A[1,:,:],b[1,:],yy[1],n[1],[cada,dia1]); T9:=[cada,dia1]*k9;
     pon("Dosis por tipo más un gasto fijo por día: "+g(k9[9])+" ± "+g(m9[9])+" g por día. Error ene-jun "+String(e)+", jul-dic "+String(fuera(T9,A[2,:,:],b[2,:],yy[2],n[2])),f);
     pon("\nCon todo 2024:",f);
@@ -489,6 +565,12 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     (k9,m9,e):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[cada,dia1]);
     pon("Dosis por tipo más gasto fijo: "+g(k9[9])+" ± "+g(m9[9])+" g por día. Error "+String(e),f);
     for i in 1:8 loop pon("  "+B[i]+": "+g(k9[i])+" ± "+g(m9[i])+" g",f); end for;
+    (k2,m2,e2):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[una,dia1]);
+    pon("Una dosis igual más gasto fijo: "+g(k2[1])+" ± "+g(m2[1])+" g y "+g(k2[2])+" ± "+g(m2[2])+" g por día. Error "+String(e2)+". ¿Hacen falta dosis distintas? F = "+String(((e2^2*(n[1]+n[2]-2)-e^2*(n[1]+n[2]-9))/7)/e^2),f);
+    (k3,m3,e2):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[una,dia1,sube]);
+    pon("  y si además cambia en julio: gasto fijo "+g(k3[2])+" ± "+g(m3[2])+" g por día, desde julio "+g(k3[3])+" ± "+g(m3[3])+" g más por bebida",f);
+    (k3,m3,e2):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[una,dia1,lote]);
+    pon("  y si además hay café de lote en temporada: gasto fijo "+g(k3[2])+" ± "+g(m3[2])+" g por día, en temporada "+g(k3[3])+" ± "+g(m3[3])+" g más por día",f);
     (k10,m10,e):=cuantoUsa(A[1,:,:]+A[2,:,:],b[1,:]+b[2,:],yy[1]+yy[2],n[1]+n[2],[cada,dia1,sube]);
     pon("Todo junto: gasto fijo "+g(k10[9])+" ± "+g(m10[9])+" g por día; desde julio "+g(k10[10])+" ± "+g(m10[10])+" g más. Error "+String(e),f);
     pon("\n| | Intervalos | Café usado, kg | g por bebida | Falta explicar, kg: dosis igual | dosis por tipo | por tipo más fijo |\n| --- | --- | --- | --- | --- | --- | --- |",f);
