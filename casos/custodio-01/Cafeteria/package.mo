@@ -831,6 +831,15 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       ok:=true;
     end investigar;
 
+    model Investigar "Corre investigar ya compilado: omc no compila las funciones que se llaman desde un guion"
+      parameter String datos="visitas.txt" annotation(Evaluate=false);
+      Boolean listo(start=false,fixed=true);
+    algorithm
+      when terminal() then
+        listo:=investigar(datos,"visitas.md","semanas.txt");
+      end when;
+    end Investigar;
+
     model Semanas "Entradas de cada semana contra lo esperado, para graficar"
       Modelica.Blocks.Sources.CombiTimeTable t(tableOnFile=true,tableName="semanas",fileName="semanas.txt",columns=2:4,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint);
       Real todo_el_dia=t.y[1] "%";
