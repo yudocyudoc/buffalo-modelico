@@ -14,7 +14,7 @@ u:="\n| Se aparta, kg | ene | feb | mar | abr | may | jun | jul | ago | sep | oc
 for i in 1:4 loop
   writeFile("caso.txt",m+pts+pone[i]);
   r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
-  if i==1 then r.messages; getErrorString(); end if;
+  if i==1 then print(r.messages); print(getErrorString()); end if;
   t:=t+"| "+caso[i]+" | "+String(val(aparta[1],396)/val(noches[3],396))+" | "+String(val(mod[7],396))+" | "+String(val(misma,396))+" | "+String(val(reg[7],396))+" |\n";
   u:=u+"| "+caso[i]+" | "+String(val(cafeMes[1],396)/val(cafeNoches[1],396),significantDigits=2)+" | "+String(val(cafeMes[2],396)/val(cafeNoches[2],396),significantDigits=2)+" | "+String(val(cafeMes[3],396)/val(cafeNoches[3],396),significantDigits=2)+" | "+String(val(cafeMes[4],396)/val(cafeNoches[4],396),significantDigits=2)+" | "+String(val(cafeMes[5],396)/val(cafeNoches[5],396),significantDigits=2)+" | "+String(val(cafeMes[6],396)/val(cafeNoches[6],396),significantDigits=2)+" | "+String(val(cafeMes[7],396)/val(cafeNoches[7],396),significantDigits=2)+" | "+String(val(cafeMes[8],396)/val(cafeNoches[8],396),significantDigits=2)+" | "+String(val(cafeMes[9],396)/val(cafeNoches[9],396),significantDigits=2)+" | "+String(val(cafeMes[10],396)/val(cafeNoches[10],396),significantDigits=2)+" | "+String(val(cafeMes[11],396)/val(cafeNoches[11],396),significantDigits=2)+" | "+String(val(cafeMes[12],396)/val(cafeNoches[12],396),significantDigits=2)+" | "+String(val(cafeMes[13],396)/val(cafeNoches[13],396),significantDigits=2)+" |\n";
 end for;
