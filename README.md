@@ -52,6 +52,13 @@ No es una migración de Buffalo ni una nueva arquitectura. Buscamos reutilizar h
 
 Usar runtime CPU y ejecutar las celdas en orden. La instalación de OpenModelica es opcional (activada por defecto) y puede tardar varios minutos. Las primeras celdas no requieren OpenModelica.
 
+## Casos y diagnósticos
+
+| Trabajo | Qué contiene |
+|---|---|
+| [Custodio 01 · Un día de cada tres, sin leche](casos/custodio-01/README.md) | Un año de una cafetería sintética consultada solo por la API: evidencia, predicciones, cambio aplicado y resultado |
+| [Por qué fallaron M-03 y M-04](docs/diagnosticos_m03_m04/README.md) | Lo que se averiguó después de ejecutar [M-03](m_03_caja_corresponde.ipynb) y [M-04](m_04_por_que_regresa.ipynb) |
+
 ## Resultado inicial
 
 En las ecuaciones 7–9 del artículo de Klenk et al. (2014), 243 combinaciones de signos se reducen a 87 mediante restricciones locales y a 59 al añadir una relación algebraicamente redundante. HiGHS confirma los mismos 59 patrones mediante factibilidad conjunta. Las aserciones algebraicas se verificaron localmente; la ejecución guardada en Colab confirmó también el aplanamiento y la factibilidad con OpenModelica 1.28.0.

@@ -1,0 +1,337 @@
+[
+ {
+  "ruta": "POST /medir/{fuente}",
+  "cuerpo": null,
+  "resultado": "200",
+  "nota": "11 fuentes históricas: banco, cobros, comandas, contexto, cortes, entrevista, inventario, pedidos_insumos, salon, sensor, terminal. Saldo 1000 a 983."
+ },
+ {
+  "ruta": "POST /medir/banqueta",
+  "cuerpo": {
+   "dias": 28,
+   "desde": 7,
+   "hasta": 20
+  },
+  "resultado": "200",
+  "nota": "2025-01-01 a 2025-01-28"
+ },
+ {
+  "ruta": "POST /medir/muestra",
+  "cuerpo": {
+   "dias": 28,
+   "desde": 7,
+   "hasta": 20
+  },
+  "resultado": "200",
+  "nota": "2025-01-01 a 2025-01-28"
+ },
+ {
+  "ruta": "POST /medir/observacion",
+  "cuerpo": {
+   "dias": 28,
+   "desde": 7,
+   "hasta": 20
+  },
+  "resultado": "200",
+  "nota": "2025-01-01 a 2025-01-28"
+ },
+ {
+  "ruta": "POST /medir/muestra_surtido",
+  "cuerpo": {
+   "dias": 28,
+   "desde": 7,
+   "hasta": 20
+  },
+  "resultado": "200",
+  "nota": "2025-01-01 a 2025-01-28"
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.45
+   }
+  },
+  "resultado": "400",
+  "nota": "intento de la predicción 1"
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.6
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.5
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.35,
+    "punto_factor": 0.66
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.35,
+    "punto_factor": 0.61
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.35,
+    "punto_factor": 0.58
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.35,
+    "punto_factor": 0.56
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.35,
+    "punto_factor": 0.5
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.47
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.44
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.42
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.4
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.38
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.36
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 1,
+   "accion": "observar"
+  },
+  "resultado": "200",
+  "nota": "corte 2025-01-01, quedan 11 avances. Para saber si la sesión avanzaba."
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 1,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 1.0
+   }
+  },
+  "resultado": "200",
+  "nota": "corte 2025-01-02, quedan 10. Factor neutro."
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 1,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.9
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 1,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.7
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 1,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.6
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.32
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.31
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.305
+   }
+  },
+  "resultado": "400",
+  "nota": ""
+ },
+ {
+  "ruta": "POST /experimento",
+  "cuerpo": {
+   "dias": 28,
+   "accion": "abasto",
+   "plan": {
+    "meta_factor": 0.3,
+    "punto_factor": 0.3
+   }
+  },
+  "resultado": "200",
+  "nota": "corte 2025-01-30, quedan 9. ES EL CAMBIO EVALUADO, con la predicción 2."
+ }
+]
