@@ -4,39 +4,3 @@ true
 "Notification: SystemDynamics requested package Modelica of version 4.0.0. Modelica 4.1.0 is used instead which states that it is fully compatible without conversion script needed.
 Notification: Cafeteria requested package Modelica of version 4.0.0. Modelica 4.1.0 is used instead which states that it is fully compatible without conversion script needed.
 "
-
-"[/tmp/Cafeteria/package.mo:724:7-724:79:writable] Error: No matching function found for String(/*Real*/ a, /*String*/ \".1f\").
-Candidates are:
-  String(enumeration(:) $e, Integer minimumLength = 0, Boolean leftJustified = true) => String
-  String(Integer $i, Integer minimumLength = 0, Boolean leftJustified = true) => String
-  String(Boolean $b, Integer minimumLength = 0, Boolean leftJustified = true) => String
-  String(Real $r, Integer significantDigits = 6, Integer minimumLength = 0, Boolean leftJustified = true) => String
-  String(Real $r, String format) => String
-"
-record SimulationResult
-    resultFile = "",
-    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 1584, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Visitas.Semanas', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
-    messages = "Simulation execution failed for model: Cafeteria.Visitas.Semanas
-LOG_STDOUT        | info    | ... loading \"semanas\" from \"semanas.txt\"
-LOG_ASSERT        | debug   | Not possible to open file \"semanas.txt\": No such file or directory
-LOG_ASSERT        | error   | [/home/runner/.openmodelica/libraries/Modelica 4.1.0+maint.om/Blocks/Types.mo:105:5-136:20:writable]
-|                 | |       | The constructor of external object Modelica.Blocks.Types.ExternalCombiTimeTable failed.
-LOG_ASSERT        | info    | simulation terminated by an assertion at initialization
-",
-    timeFrontend = 0.005517158,
-    timeBackend = 0.0037409360000000003,
-    timeSimCode = 0.002586798,
-    timeTemplates = 0.003887882,
-    timeCompile = 5.510274588,
-    timeSimulation = 0.010165946,
-    timeTotal = 5.536269714
-end SimulationResult;
-"Simulation execution failed for model: Cafeteria.Visitas.Semanas
-LOG_STDOUT        | info    | ... loading \"semanas\" from \"semanas.txt\"
-LOG_ASSERT        | debug   | Not possible to open file \"semanas.txt\": No such file or directory
-LOG_ASSERT        | error   | [/home/runner/.openmodelica/libraries/Modelica 4.1.0+maint.om/Blocks/Types.mo:105:5-136:20:writable]
-|                 | |       | The constructor of external object Modelica.Blocks.Types.ExternalCombiTimeTable failed.
-LOG_ASSERT        | info    | simulation terminated by an assertion at initialization
-"
-""
-""
