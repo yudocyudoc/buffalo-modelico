@@ -45,3 +45,9 @@ python verificar_balance.py salida
 ```
 
 Las primeras dos tareas usan Python para preparación y controles de evidencia, no para simular la campaña. GitHub Actions ejecuta OpenModelica en un runner independiente. Los costos, presupuesto y pérdida tolerable aún no están disponibles (la entrevista no los proporciona); falta verificar la capacidad de campaña y comparador con el custodio. No se ejecutaron avances ni se tocó el contrato v1.2. Siguiente hito: analizar temporalidad de ventas y faltantes observados y construir un stock físico mínimo con hipótesis de recepción, vida y salidas no registradas explícitas; no exigir identificación del mecanismo si las observaciones no la permiten.
+
+## Resultado de la primera ejecución
+
+[GitHub Actions 53283709315](https://github.com/yudocyudoc/buffalo-modelico/actions/runs/53283709315), commit `d2d0a933166dfa928185df4bbf8b3f6c807cd943`: 2 pruebas de preparación superadas; OpenModelica compiló y simuló BalancePan; los 396 cierres se reconciliaron con tolerancia 0.001 piezas. Total hasta 30 enero: 6096 recibidas, 4405 vendidas, 1427 de merma registrada, 264 de saldo no identificado. Es una comprobación contable; no prueba que 264 piezas estén físicamente almacenadas. El flujo de trabajo conserva el CSV de simulación como artefacto.
+
+Primera búsqueda de campo comercial: [evidencia comercial preliminar](docs/EVIDENCIA_COMERCIAL.md). No se impone una elasticidad de afluencia.
