@@ -4,7 +4,7 @@ on:
     branches: [custodio-01-campana-revision]
     paths: ['casos/custodio-01/Cafeteria/campana/revision/**','.github/workflows/revision.yml']
 permissions:
-  contents: write
+  contents: read
 jobs:
   revisar:
     runs-on: ubuntu-24.04
@@ -21,11 +21,9 @@ jobs:
         working-directory: casos/custodio-01/Cafeteria/campana
         run: |
           bash revision/preparar_revision.sh
-          timeout 1200 omc revision/revision.mos > revision/salida.txt 2>&1 || true
-          cp -f revision.md revision/RESULTADOS.md
-      - name: Guardar
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f casos/custodio-01/Cafeteria/campana/revision; git commit -qm "Corrida de la revisión sobre ${GITHUB_SHA::7}" || exit 0
-          git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
+          timeout 1200 omc revision/revision.mos
+          diff revision.md revision/RESULTADOS.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revision
+          path: casos/custodio-01/Cafeteria/campana/revision.md
