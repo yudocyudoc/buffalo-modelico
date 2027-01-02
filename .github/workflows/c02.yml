@@ -1,0 +1,27 @@
+name: C-02 abasto nativo
+on:
+  push:
+    branches: [c-02-abasto, custodio-01-sin-leche]
+    paths: ['casos/custodio-01/c_02_abasto.ipynb','.github/workflows/c02.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ejecutar el cuaderno con OpenModelica
+        env:
+          CASO: ${{ github.workspace }}/casos/custodio-01
+        run: |
+          python -m pip install -q numpy pandas matplotlib nbformat nbclient ipykernel
+          python casos/custodio-01/codigo/correr_cuaderno.py casos/custodio-01/c_02_abasto.ipynb casos/custodio-01/modelo/c_02_abasto.ipynb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c02
+          path: casos/custodio-01/modelo
