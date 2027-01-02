@@ -5,29 +5,29 @@ true
 Notification: Cafeteria requested package Modelica of version 4.0.0. Modelica 4.1.0 is used instead which states that it is fully compatible without conversion script needed.
 "
 "Check of Cafeteria.Historia completed successfully.
-The model is globally balanced with 333 equation(s) and variable(s).
+The model is globally balanced with 337 equation(s) and variable(s).
 164 of these are trivial equation(s)."
 ""
 record SimulationResult
     resultFile = "/tmp/Cafeteria/Cafeteria.Medir_res.mat",
-    simulationOptions = "startTime = 0.0, stopTime = 182.0, numberOfIntervals = 182, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Medir', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 396, tolerance = 1e-6, method = 'auto', fileNamePrefix = 'Cafeteria.Medir', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
     messages = "LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.008276459,
-    timeBackend = 0.020309171,
-    timeSimCode = 0.007350857000000001,
-    timeTemplates = 0.087737797,
-    timeCompile = 7.171645357,
-    timeSimulation = 0.013933009000000001,
-    timeTotal = 7.309358661
+    timeFrontend = 0.008030168,
+    timeBackend = 0.019556307000000002,
+    timeSimCode = 0.008030659,
+    timeTemplates = 0.055485031000000004,
+    timeCompile = 1.2378608070000001,
+    timeSimulation = 0.047418583,
+    timeTotal = 1.376507712
 end SimulationResult;
 "LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 "
-"[/tmp/Cafeteria/package.mo:211:3-231:15:writable] Warning: Pure function 'Cafeteria.escribir' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
+"[/tmp/Cafeteria/package.mo:212:3-232:15:writable] Warning: Pure function 'Cafeteria.escribir' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
 Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
 "
 "venta.quiereLeche=0.523460057748
@@ -55,25 +55,73 @@ cafe0=16.301177472
 vasos0=1127.74755882
 plano=50.7948920381
 "
+"# Lo que mide OpenModelica en los registros
+
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+"
+-3.3333333333333335
+3.3333333333333335e9
+-3.3333333333333335
+3.3333333333333335e9
+"# Lo que mide OpenModelica en los registros
+
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de -3.33333 a 3.33333e+09 L. Punto de la avena: de -3.33333 a 3.33333e+09 L.
+"
 184
-"Cafeteria.Historia_res.mat"
-""
-{"2024, julio a diciembre: se pide según lo que hay al cerrar", "2024: se pide según lo que había al abrir", "2024: se pide cada 3 días", "2024: la leche se pierde de a poco"}
+"leche.encargado.regla=2
+avena.encargado.regla=2
+cafe.encargado.regla=2
+vasos.encargado.regla=2
+"
+{"pide según lo que hay al cerrar", "pide según lo que había al abrir", "pide cada 3 días", "la leche se pierde de a poco"}
 {"", "leche.encargado.regla=2
 avena.encargado.regla=2
 cafe.encargado.regla=2
 vasos.encargado.regla=2
-leche.encargado.llega=0
 ", "leche.encargado.regla=3
 ", "leche.vida.perdida=2
 leche.vida.merma=0.2
 "}
+"# Lo que mide OpenModelica en los registros
+
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de -3.33333 a 3.33333e+09 L. Punto de la avena: de -3.33333 a 3.33333e+09 L.
+
+# Julio a diciembre de 2024
+
+| Mecanismo | Leche, noches que coinciden | Avena | Leche comprada, L por día | Leche perdida | Pedidos de café | Café, se aparta kg | Venta, MXN por día | Venta diaria, se aparta % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+"
 LOG_STDOUT        | info    | ... loading "datos" from "/tmp/Cafeteria/datos.txt"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 
-true
-venta.quiereLeche=0.523460057748
+26
+"# Lo que mide OpenModelica en los registros
+
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de -3.33333 a 3.33333e+09 L. Punto de la avena: de -3.33333 a 3.33333e+09 L.
+
+# Julio a diciembre de 2024
+
+| Mecanismo | Leche, noches que coinciden | Avena | Leche comprada, L por día | Leche perdida | Pedidos de café | Café, se aparta kg | Venta, MXN por día | Venta diaria, se aparta % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Registros |  |  | 36.4674 | 28.0206 | 21 |  | 6113.85 | 29.7942 si gastaran siempre igual |
+| pide según lo que hay al cerrar | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.46078 | 5965.38 | 5.92968 |
+| pide según lo que había al abrir | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.41936 | 5965.38 | 5.92968 |
+| pide cada 3 días | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.46078 | 5965.38 | 5.92968 |
+| la leche se pierde de a poco | 117 de 175 | 177 de 177 | 24.0504 | 11.5595 | 25 | 5.355 | 7323.43 | 25.7683 |
+
+# 5 al 30 de enero de 2025, con punto y tope al 30 %
+
+| Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |
+| --- | --- | --- | --- | --- | --- | --- |
+"
+{0.0, 10.0, 20.0, 30.0, 40.0, -3.2333333333333334, 1.666666665e9, 3.3333333332333336e9, 65.0, -3.2333333333333334, 3.3333333332333336e9, 65.0, 50.0}
+{1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3}
+
+"venta.quiereLeche=0.523460057748
 venta.precioLeche=62.671107028
 venta.lechePorBebida=0.206593406593
 topeLeche=110
@@ -97,47 +145,137 @@ avena0=22
 cafe0=16.301177472
 vasos0=1127.74755882
 plano=50.7948920381
+del=0
+al=365
+desde=0
+puntoLeche=1.66667e+09
+puntoAvena=1.66667e+09
+"
+{"la original", "todo al 30 %", "todo al 40 %", "todo al 50 %", "solo leche y avena al 30 %", "cada noche, sin contar lo que caduca: 28 L de leche y 8 de avena"}
+{"factor=1
+factorOtros=1
+", "factor=0.3
+factorOtros=0.3
+", "factor=0.4
+factorOtros=0.4
+", "factor=0.5
+factorOtros=0.5
+", "factor=0.3
+factorOtros=1
+", "factor=1
+factorOtros=1
+leche.encargado.soloUtil=1
+avena.encargado.soloUtil=1
+topeLeche=28
+topeAvena=8
+puntoLeche=28
+puntoAvena=8
+"}
+"# Lo que mide OpenModelica en los registros
 
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de -3.33333 a 3.33333e+09 L. Punto de la avena: de -3.33333 a 3.33333e+09 L.
 
-## 2024, julio a diciembre: se pide según lo que hay al cerrar
+# Julio a diciembre de 2024
 
-leche: coincide 175 de 175 noches; en cero, registros 58, modelo 58
-avena: coincide 177 de 177
-leche comprada, L por día: registros 36.4674, modelo 36.4674
-leche perdida, L por día: registros 28.0206, modelo 28.7476
-pedidos de café: registros 21, modelo 20; se aparta 0 kg por noche
-venta, MXN por día: registros 6113.85, modelo 5965.38
-venta diaria, se aparta: modelo 5.92968 %, gasto siempre igual 29.7942 %
+| Mecanismo | Leche, noches que coinciden | Avena | Leche comprada, L por día | Leche perdida | Pedidos de café | Café, se aparta kg | Venta, MXN por día | Venta diaria, se aparta % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Registros |  |  | 36.4674 | 28.0206 | 21 |  | 6113.85 | 29.7942 si gastaran siempre igual |
+| pide según lo que hay al cerrar | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.46078 | 5965.38 | 5.92968 |
+| pide según lo que había al abrir | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.41936 | 5965.38 | 5.92968 |
+| pide cada 3 días | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.46078 | 5965.38 | 5.92968 |
+| la leche se pierde de a poco | 117 de 175 | 177 de 177 | 24.0504 | 11.5595 | 25 | 5.355 | 7323.43 | 25.7683 |
 
-## 2024: se pide según lo que había al abrir
+# 5 al 30 de enero de 2025, con punto y tope al 30 %
 
-leche: coincide 175 de 175 noches; en cero, registros 58, modelo 58
-avena: coincide 0 de 177
-leche comprada, L por día: registros 36.4674, modelo 36.4674
-leche perdida, L por día: registros 28.0206, modelo 28.7476
-pedidos de café: registros 21, modelo 20; se aparta 0 kg por noche
-venta, MXN por día: registros 6113.85, modelo 5954.46
-venta diaria, se aparta: modelo 14.4191 %, gasto siempre igual 29.7942 %
+| Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |
+| --- | --- | --- | --- | --- | --- | --- |
+| Registros |  | 0 de 25 | 12 de 26 | 2 de 26 | 16.0288 | 7476.62 |
+| pide según lo que hay al cerrar | 0 | 9 | 8 | 2 | 11.4227 | 6417.83 |
+| pide según lo que hay al cerrar | 10 | 6 | 7 | 3 | 12.4837 | 6513.75 |
+| pide según lo que hay al cerrar | 20 | 6 | 10 | 2 | 13.4094 | 6918.28 |
+| pide según lo que hay al cerrar | 30 | 5 | 10 | 3 | 14.0466 | 7090.28 |
+| pide según lo que hay al cerrar | 40 | 3 | 8 | 4 | 15.0061 | 7200.69 |
+| pide según lo que hay al cerrar | -3.23333 | 25 | 11 | 0 | 0 | 3891.81 |
+| pide según lo que hay al cerrar | 1.66667e+09 | 0 | 7 | 2 | 15.9214 | 7634.98 |
+| pide según lo que hay al cerrar | 3.33333e+09 | 0 | 7 | 2 | 15.9214 | 7634.98 |
+| pide según lo que hay al cerrar | 65 | 2 | 6 | 6 | 15.8062 | 7398.74 |
+| pide según lo que había al abrir | -3.23333 | 25 | 19 | 0 | 0 | 3689.85 |
+| pide según lo que había al abrir | 3.33333e+09 | 1 | 10 | 10 | 11.7643 | 5844.12 |
+| pide según lo que había al abrir | 65 | 4 | 13 | 7 | 11.8841 | 5951.69 |
+| pide cada 3 días | 50 | 9 | 10 | 1 | 11.4231 | 6679.93 |
 
-## 2024: se pide cada 3 días
+# Reglas de pedido con la gente de 2024
 
-leche: coincide 175 de 175 noches; en cero, registros 58, modelo 58
-avena: coincide 177 de 177
-leche comprada, L por día: registros 36.4674, modelo 36.4674
-leche perdida, L por día: registros 28.0206, modelo 28.7476
-pedidos de café: registros 21, modelo 20; se aparta 0 kg por noche
-venta, MXN por día: registros 6113.85, modelo 5965.38
-venta diaria, se aparta: modelo 5.92968 %, gasto siempre igual 29.7942 %
+| Regla | Venta, MXN por día | Leche comprada, L por día | Leche perdida, L por día | Sin leche, % del tiempo | Sin avena | Sin café |
+| --- | --- | --- | --- | --- | --- | --- |
+"
 
-## 2024: la leche se pierde de a poco
+true
+# Lo que mide OpenModelica en los registros
 
-leche: coincide 117 de 175 noches; en cero, registros 58, modelo 0
-avena: coincide 177 de 177
-leche comprada, L por día: registros 36.4674, modelo 24.0504
-leche perdida, L por día: registros 28.0206, modelo 11.5595
-pedidos de café: registros 21, modelo 25; se aparta 0 kg por noche
-venta, MXN por día: registros 6113.85, modelo 7323.43
-venta diaria, se aparta: modelo 25.7683 %, gasto siempre igual 29.7942 %
+Café pedido más lo que había al cerrar: 25.806 a 26.263 kg. Más lo que había al abrir: 26.411 a 29.687 kg.
+Punto de la leche según enero: de -3.33333 a 3.33333e+09 L. Punto de la avena: de -3.33333 a 3.33333e+09 L.
 
+# Julio a diciembre de 2024
+
+| Mecanismo | Leche, noches que coinciden | Avena | Leche comprada, L por día | Leche perdida | Pedidos de café | Café, se aparta kg | Venta, MXN por día | Venta diaria, se aparta % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Registros |  |  | 36.4674 | 28.0206 | 21 |  | 6113.85 | 29.7942 si gastaran siempre igual |
+| pide según lo que hay al cerrar | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.46078 | 5965.38 | 5.92968 |
+| pide según lo que había al abrir | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.41936 | 5965.38 | 5.92968 |
+| pide cada 3 días | 175 de 175 | 177 de 177 | 36.4674 | 28.7476 | 20 | 5.46078 | 5965.38 | 5.92968 |
+| la leche se pierde de a poco | 117 de 175 | 177 de 177 | 24.0504 | 11.5595 | 25 | 5.355 | 7323.43 | 25.7683 |
+
+# 5 al 30 de enero de 2025, con punto y tope al 30 %
+
+| Mecanismo | Punto de la leche, L | Noches sin leche | Noches sin avena | Noches sin café | Leche comprada, L por día | Venta, MXN por día |
+| --- | --- | --- | --- | --- | --- | --- |
+| Registros |  | 0 de 25 | 12 de 26 | 2 de 26 | 16.0288 | 7476.62 |
+| pide según lo que hay al cerrar | 0 | 9 | 8 | 2 | 11.4227 | 6417.83 |
+| pide según lo que hay al cerrar | 10 | 6 | 7 | 3 | 12.4837 | 6513.75 |
+| pide según lo que hay al cerrar | 20 | 6 | 10 | 2 | 13.4094 | 6918.28 |
+| pide según lo que hay al cerrar | 30 | 5 | 10 | 3 | 14.0466 | 7090.28 |
+| pide según lo que hay al cerrar | 40 | 3 | 8 | 4 | 15.0061 | 7200.69 |
+| pide según lo que hay al cerrar | -3.23333 | 25 | 11 | 0 | 0 | 3891.81 |
+| pide según lo que hay al cerrar | 1.66667e+09 | 0 | 7 | 2 | 15.9214 | 7634.98 |
+| pide según lo que hay al cerrar | 3.33333e+09 | 0 | 7 | 2 | 15.9214 | 7634.98 |
+| pide según lo que hay al cerrar | 65 | 2 | 6 | 6 | 15.8062 | 7398.74 |
+| pide según lo que había al abrir | -3.23333 | 25 | 19 | 0 | 0 | 3689.85 |
+| pide según lo que había al abrir | 3.33333e+09 | 1 | 10 | 10 | 11.7643 | 5844.12 |
+| pide según lo que había al abrir | 65 | 4 | 13 | 7 | 11.8841 | 5951.69 |
+| pide cada 3 días | 50 | 9 | 10 | 1 | 11.4231 | 6679.93 |
+
+# Reglas de pedido con la gente de 2024
+
+| Regla | Venta, MXN por día | Leche comprada, L por día | Leche perdida, L por día | Sin leche, % del tiempo | Sin avena | Sin café |
+| --- | --- | --- | --- | --- | --- | --- |
+| la original | 8416.37 | 41.5219 | 27.585 | 0.273224 | 0.119641 | 0 |
+| todo al 30 % | 7612.13 | 15.9489 | 3.54185 | 0.284377 | 6.2074 | 9.54637 |
+| todo al 40 % | 8158.53 | 19.4672 | 6.02242 | 0.273224 | 1.41288 | 2.77043 |
+| todo al 50 % | 8365.73 | 23.1788 | 9.33036 | 0.273224 | 0.682289 | 0.425504 |
+| solo leche y avena al 30 % | 8315.24 | 16.417 | 2.49216 | 0.273224 | 8.41368 | 0 |
+| cada noche, sin contar lo que caduca: 28 L de leche y 8 de avena | 8400.3 | 15.3673 | 1.45914 | 0.285501 | 1.14963 | 0 |
+
+"Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
+"
+true
+record SimulationResult
+    resultFile = "/tmp/Cafeteria/Cafeteria.Historia_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 396.0, numberOfIntervals = 9504, tolerance = 1e-8, method = 'auto', fileNamePrefix = 'Cafeteria.Historia', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = '-overrideFile=caso.txt'",
+    messages = "LOG_STDOUT        | warning | You are overriding variable: puntoLeche=34.5 again with puntoLeche=1.66667e+09.
+LOG_STDOUT        | warning | You are overriding variable: puntoAvena=5.5 again with puntoAvena=1.66667e+09.
+LOG_STDOUT        | info    | ... loading \"datos\" from \"/tmp/Cafeteria/datos.txt\"
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.012207254,
+    timeBackend = 0.025109403000000002,
+    timeSimCode = 0.008604134000000001,
+    timeTemplates = 0.017781101,
+    timeCompile = 0.7215130980000001,
+    timeSimulation = 0.052250925000000004,
+    timeTotal = 0.837581396
+end SimulationResult;
 "Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
 "
