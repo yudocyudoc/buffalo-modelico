@@ -21,7 +21,7 @@ jobs:
         run: |
           cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria; D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
           for m in $(cat pruebas.txt); do timeout ${LIMITE:-200} omc $m > salida_$m.txt 2>&1 || true; cp -f salida_$m.txt "$D/"; done
-          cp -f *.md medidas*.txt "$D/"; rm -f "$D/README.md"
+          cp -f *.md "$D/"; cp -f medidas*.txt "$D/" 2>/dev/null || true; rm -f "$D/README.md"
       - name: Capturas
         run: |
           export QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 QTWEBENGINE_DISABLE_SANDBOX=1; Xvfb :9 -screen 0 1900x1200x24 & export DISPLAY=:9; sleep 2; openbox & sleep 1

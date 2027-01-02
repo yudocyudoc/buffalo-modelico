@@ -754,14 +754,14 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     function investigar
       input String datos; input String salida; input String semanas; input Integer N; output Boolean ok;
     protected
-      Real T[N,18]; Real X[N,14]; Real y[N]; Real z[N]; Boolean todo[N]; Boolean antes[N]; Boolean lab[N]; Boolean sel[N]; Boolean lleva[N]; String m; Real eeEnero;
+      Real T[N,30]; Real X[N,14]; Real y[N]; Real z[N]; Boolean todo[N]; Boolean antes[N]; Boolean lab[N]; Boolean sel[N]; Boolean lleva[N]; String m; Real eeEnero;
       Real P[N,3]; Real b17[17]; Real e17[17]; Real b18[18]; Real e18[18]; Real b14[14]; Real e14[14]; Real b15[15]; Real e15[15]; Real b16[16]; Real e16[16]; Real rss; Real r0; Real r1; Real rmin; Integer n; Real u[N]; Real x1[N]; Real x2[N];
       Integer mejor; Real perfil[N]; Real infla; Integer lo; Integer hi; Real mu; Real sd; Real a; Real c; Real W[57]; Integer nw[57]; Integer racha; Integer peor; Real minimo; Real maximo; Real B[57,2];
       constant String F[4]={"7 a 10 h","10 a 13 h","13 a 16 h","16 a 20 h"};
       constant Real tau[5]={15,30,60,120,240};
     algorithm
       Modelica.Utilities.Files.removeFile(salida); Modelica.Utilities.Files.removeFile(semanas);
-      T:=leer(datos,N,18); X:=calendario(T); todo:=fill(true,N);
+      T:=leer(datos,N,30); X:=calendario(T); todo:=fill(true,N);
       for f in 1:N loop y[f]:=log(T[f,7]); antes[f]:=f-1<corte; lab[f]:=T[f,2]<5.5; end for;
       P:=junta(junta(una(tramo(N,corte,349)),una(tramo(N,350,371))),una(tramo(N,372,395)));
       pon("# Visitas\n\nTodo contra lo que se espera por día de la semana, festivo, lluvia y avance del mes. Entre paréntesis, dos errores estándar, agrupando por semana.\n\n| | 28 oct a 15 dic | 16 dic a 6 ene | 7 a 30 ene |\n| --- | --- | --- | --- |",salida);
@@ -830,8 +830,21 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
         (b15,e15,rss,n,u):=ajusta(junta(X,una(x2)),z,lleva); m:=m+"; enero de 2025 contra noviembre "+pct(b15[15],e15[15])+" %";
         pon(m,salida);
       end for;
+      for f in 1:N loop z[f]:=log(T[f,11]+0.5)-log(T[f,8]+0.5); lleva[f]:=sel[f] and lab[f]; end for;
+      (b15,e15,rss,n,u):=ajusta(junta(X,una(x2)),z,lleva);
+      pon("  - la tarde contra la mañana, enero contra enero: "+pct(b15[15],e15[15])+" %",salida);
       for f in 1:N loop x1[f]:=1-T[f,16]; end for; (b15,e15,rss,n,u):=ajusta(junta(X,una(x1)),y,antes);
       pon("- Ese mismo día sin leche: "+pct(b15[15],e15[15])+" % de entradas.",salida);
+      pon("- ¿La leche pega distinto según la hora? Antes del 28 de octubre:",salida);
+      for h in 1:4 loop
+        a:=0; c:=0; mu:=0; sd:=0; r0:=0; r1:=0;
+        for f in 1:N loop
+          if antes[f] then
+            if T[f,16]>0.5 then a:=a+T[f,26+h]; c:=c+T[f,22+h]; mu:=mu+T[f,18+h]; sd:=sd+T[f,7+h]; else r0:=r0+T[f,18+h]; r1:=r1+T[f,7+h]; end if;
+          end if;
+        end for;
+        pon("  - "+F[h]+": "+String(100*a/c,format=".1f")+" % de las piezas lleva leche; folios por cada 100 que entran, "+String(100*mu/sd,format=".1f")+" con leche y "+String(100*r0/r1,format=".1f")+" sin leche",salida);
+      end for;
       pon("- Operación de las cuatro semanas anteriores (fila por cada 100 que entran, mesas llenas, días sin leche):",salida);
       for h in 1:3 loop
         x1:=zeros(N); mu:=0; sd:=0;
