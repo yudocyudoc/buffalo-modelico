@@ -1,4 +1,4 @@
-name: Campaña 01 - balance inicial OpenModelica
+name: Campaña 01 - balance y modelo operativo OpenModelica
 on:
   push:
     branches: [custodio-01-campana]
@@ -11,7 +11,7 @@ permissions:
 jobs:
   balance:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Preparar y verificar datos autorizados
@@ -34,6 +34,14 @@ jobs:
           test -s balance_pan_res.csv
           mv balance_pan_res.csv salida/
           python3 verificar_balance.py salida
+      - name: Contrastar y explorar modelo operativo
+        working-directory: casos/custodio-01/Cafeteria/campana
+        run: |
+          set -euo pipefail
+          python3 preparar_operativa.py
+          omc salida/correr_operativa.mos | tee salida/omc_operativa.log
+          for f in *_res.csv; do mv "$f" salida/; done
+          python3 verificar_operativa.py salida | tee salida/contraste_operativa.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
