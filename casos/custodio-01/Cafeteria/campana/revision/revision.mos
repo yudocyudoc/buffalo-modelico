@@ -1,0 +1,10 @@
+// Comprobaciones sobre el modelo Operativa.  Corre en la carpeta campana, después de revision/preparar_revision.sh
+loadModel(Modelica,{"4.0.0"}); loadFile("modelos/Operativa.mo"); loadFile("salida/Casos.mo"); loadFile("salida10/Casos.mo"); loadFile("revision/Revision.mo"); getErrorString();
+writeFile("revision.md","# Comprobaciones en OpenModelica sobre `Operativa.mo`\n\n");
+r:=simulate(Revision.Repite,stopTime=28,numberOfIntervals=28); r.messages; getErrorString();
+r:=simulate(Revision.Barrido,stopTime=28,numberOfIntervals=28); r.messages; getErrorString();
+r:=simulate(Revision.Arranque,stopTime=28,numberOfIntervals=28); r.messages; getErrorString();
+r:=simulate(Revision.Politica,stopTime=21,numberOfIntervals=21); r.messages; getErrorString();
+runScript("tamanos.mos");
+r:=simulate(Revision.Salidas,stopTime=1,numberOfIntervals=1,simflags="-override na="+String(na)+",nb="+String(nb)); r.messages; getErrorString();
+readFile("revision.md");
