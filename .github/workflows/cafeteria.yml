@@ -23,7 +23,7 @@ jobs:
           cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria
           omc correr.mos > salida.txt 2>&1 || true
           tail -c 60000 salida.txt; mkdir -p "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
-          cp -f salida.txt medidas.txt resultados.txt "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida/" || true
+          cp -f salida.txt medidas.txt resultados.md "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida/" || true
       - name: Captura de OMEdit
         if: always()
         run: |

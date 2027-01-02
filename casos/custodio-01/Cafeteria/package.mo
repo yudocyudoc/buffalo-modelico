@@ -16,7 +16,8 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     Modelica.Blocks.Interfaces.RealInput factor "1" annotation(Placement(transformation(extent={{-20,-120},{20,-80}},rotation=90),iconTransformation(origin={0,-110},extent={{-10,-10},{10,10}},rotation=90)));
     Modelica.Blocks.Interfaces.RealOutput recepcion "unidad/día" annotation(Placement(transformation(origin={0,110},extent={{-10,-10},{10,10}},rotation=90)));
     discrete Real contado(start=0,fixed=true) "conteo de la noche";
-    discrete Real alAbrir(start=0,fixed=true);
+    parameter Real alAbrir0=0 "lo que hay al abrir el primer día" annotation(Evaluate=false);
+    discrete Real alAbrir(start=alAbrir0,fixed=true);
     discrete Real cuenta(start=0,fixed=true) "lo que cree tener para decidir";
     discrete Real pedido(start=0,fixed=true) "unidad, decidido esta noche";
     discrete Real llega(start=0,fixed=true) "unidad, entra la mañana siguiente";
@@ -91,7 +92,7 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     SystemDynamics.Sources.Sink clientes annotation(Placement(transformation(extent={{110,60},{130,80}})));
     SystemDynamics.Rates.Rate_1 caducidad annotation(Placement(transformation(extent={{40,-20},{80,20}})));
     SystemDynamics.Sources.Sink basura annotation(Placement(transformation(extent={{110,-10},{130,10}})));
-    Encargado encargado annotation(Placement(transformation(extent={{-130,-80},{-90,-40}})));
+    Encargado encargado(alAbrir0=inicial) annotation(Placement(transformation(extent={{-130,-80},{-90,-40}})));
     Vida vida annotation(Placement(transformation(extent={{40,-80},{80,-40}})));
   equation
     connect(proveedor.MassInPort1,recepcion.y) annotation(Line(points={{-149,20},{-120,20}},color={95,0,191}));
@@ -239,6 +240,10 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     Real tope[4];
     Real conPedido[4](each start=-1,each fixed=true) "mayor conteo con pedido";
     Real sinPedido[4](each start=1e9,each fixed=true) "menor conteo sin pedido ni nada en camino";
+    Real cierreCafe[2](start={1e9,-1e9},each fixed=true) "kg: pedido más lo que había al cerrar, menor y mayor";
+    Real abreCafe[2](start={1e9,-1e9},each fixed=true) "kg: pedido más lo que había al abrir, menor y mayor";
+    Real conCambio[2](each start=-1,each fixed=true) "desde el cambio: mayor conteo con pedido, leche y avena";
+    Real sinCambio[2](each start=1e9,each fixed=true) "desde el cambio: menor conteo sin pedido ni nada en camino";
     Real inicio[4](each start=0,each fixed=true) "conteo del primer día más lo vendido: avena, café, vasos";
   protected
     Integer dia(start=-1,fixed=true);
@@ -275,7 +280,18 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
           if r.y[17+i]>0 and c>=0 then suma[i]:=pre(suma[i])+c+r.y[17+i]; n[i]:=pre(n[i])+1; conPedido[i]:=max(pre(conPedido[i]),c); end if;
           if r.y[17+i]<=0 and c>=0 and (i==1 or pre(anteayer[i])<=0) then sinPedido[i]:=min(pre(sinPedido[i]),c); end if;
           if dia==0 then inicio[i]:=c; end if;
+          if i==3 and r.y[20]>0 and c>=0 and pre(anoche[3])>0 then
+            cierreCafe:={min(pre(cierreCafe[1]),c+r.y[20]),max(pre(cierreCafe[2]),c+r.y[20])};
+            abreCafe:={min(pre(abreCafe[1]),pre(anoche[3])+r.y[20]),max(pre(abreCafe[2]),pre(anoche[3])+r.y[20])};
+          end if;
           anoche[i]:=c;
+          anteayer[i]:=r.y[17+i];
+        end for;
+      elseif dia>=368 then
+        for i in 1:2 loop
+          c:=r.y[9+i];
+          if c>=0 and r.y[17+i]>0 then conCambio[i]:=max(pre(conCambio[i]),c); end if;
+          if c>=0 and r.y[17+i]<=0 and (i==1 or pre(anteayer[i])<=0) then sinCambio[i]:=min(pre(sinCambio[i]),c); end if;
           anteayer[i]:=r.y[17+i];
         end for;
       end if;
@@ -294,6 +310,10 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
     parameter Real plano=-1 "MXN por persona si siempre gastaran lo mismo" annotation(Evaluate=false);
     Real reg[7](each start=0,each fixed=true) "sumas de los registros";
     Real mod[7](each start=0,each fixed=true) "las mismas sumas en el modelo";
+    Real leche_registro(start=0,fixed=true) "L al cerrar; si no contaron, repite el anterior";
+    Real leche_modelo(start=0,fixed=true) "L al cerrar";
+    Real cafe_registro(start=15.2,fixed=true) "kg al cerrar; si no contaron, repite el anterior";
+    Real cafe_modelo(start=0,fixed=true) "kg al cerrar";
     Real iguales[2](each start=0,each fixed=true) "noches en que coinciden en si hay o no: leche, avena";
     Real noches[3](each start=0,each fixed=true) "noches con conteo: leche, avena, café";
     Real aparta[3](each start=0,each fixed=true) "se aparta: café kg, venta MXN, venta plana MXN";
@@ -308,15 +328,21 @@ package Cafeteria "Abasto de una cafetería en niveles y flujos. Tiempo en días
       dia:=pre(dia)+1;
       hoy:={venta.vendido,leche.vida.recibido,leche.vida.perdido,cafe.encargado.pedidos,avena.vida.recibido,0};
       contado:={leche.encargado.contado,avena.encargado.contado,cafe.encargado.contado};
+      leche_modelo:=contado[1];
+      cafe_modelo:=contado[3];
+      if registros.y[10]>=0 then leche_registro:=registros.y[10]; end if;
+      if registros.y[12]>=0 then cafe_registro:=registros.y[12]; end if;
       if dia>=del and dia<=al then
         for i in 1:3 loop
           if registros.y[9+i]>=0 then
             noches[i]:=pre(noches[i])+1;
             reg[i]:=pre(reg[i])+(if registros.y[9+i]<=0.01 then 1 else 0);
             mod[i]:=pre(mod[i])+(if contado[i]<=0.05 then 1 else 0);
-            if i<3 then iguales[i]:=pre(iguales[i])+(if (registros.y[9+i]<=0.01)==(contado[i]<=0.05) then 1 else 0); else aparta[1]:=pre(aparta[1])+abs(contado[i]-registros.y[9+i]); end if;
           end if;
         end for;
+        if registros.y[10]>=0 then iguales[1]:=pre(iguales[1])+(if (registros.y[10]<=0.01)==(contado[1]<=0.05) then 1 else 0); end if;
+        if registros.y[11]>=0 then iguales[2]:=pre(iguales[2])+(if (registros.y[11]<=0.01)==(contado[2]<=0.05) then 1 else 0); end if;
+        if registros.y[12]>=0 then aparta[1]:=pre(aparta[1])+abs(contado[3]-registros.y[12]); end if;
         v:=registros.y[6]+registros.y[7]+registros.y[8]+registros.y[9];
         reg[4]:=pre(reg[4])+v;
         mod[4]:=pre(mod[4])+hoy[1]-pre(antes[1]);
