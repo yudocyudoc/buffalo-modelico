@@ -17,4 +17,6 @@ if orden=="elegir":
     if e is None:raise SystemExit("Ninguna configuración sirvió: repetir.")
     (A/"elegido").write_text(str(e));(A/"clave").write_text(secrets.token_hex(24));(A/"clave").chmod(0o600);print("Listo. Fuentes disponibles:",len(r["tarifas"]))
 else:
-    p=Path((A/"elegido").read_text());servidor(Sesion(json.loads(p.read_text(encoding="utf-8")),str(A/"sesion.sqlite"),presupuesto=PUNTOS,cupo=AVANCES),(A/"clave").read_text(),8011).serve_forever()
+    p=A/(A/"elegido").read_text()                                            # relativa a CARPETA, o absoluta
+    if not (A/"clave").exists():(A/"clave").write_text(secrets.token_hex(24));(A/"clave").chmod(0o600)
+    servidor(Sesion(json.loads(p.read_text(encoding="utf-8")),str(A/"sesion.sqlite"),presupuesto=PUNTOS,cupo=AVANCES),(A/"clave").read_text(),8011).serve_forever()

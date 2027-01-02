@@ -84,7 +84,7 @@ La [predicción 1](prediccion_1.json) se escribió para otro plan, que la API re
 - El mundo se eligió al azar, sin ver cuál es. La sesión se abrió con 1,000 puntos y 12 avances para tener todas las fuentes, en lugar de los 6 y 2 normales. Quedan 9 avances.
 - No se leyó el generador. Para encender el custodio se vieron nombres de archivos, argumentos de línea de comandos y las firmas de la fachada. Quien investigó ya había leído una versión anterior de SDSC.
 - Tres de los 12 avances se usaron: un día para saber si la sesión avanzaba, un día con factor neutro y los 28 días del cambio.
-- El archivo de la sesión contiene la configuración del mundo. **No está aquí** y quien investiga no debe abrirlo.
+- El archivo de la sesión contiene la configuración del mundo. **No está aquí** y quien investiga no debe abrirlo: lo guarda Enrique como `custodio-01_sesion_privada.zip`. Para seguir el caso, descomprimirlo y ejecutar `python codigo/custodio.py servir RUTA_SDSC CARPETA`, con SDSC en la revisión de abajo.
 
 ## Reproducir
 
