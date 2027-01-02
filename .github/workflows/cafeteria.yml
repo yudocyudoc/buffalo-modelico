@@ -1,0 +1,42 @@
+name: Cafeteria en OpenModelica
+on:
+  push:
+    branches: [c-02-abasto]
+    paths: ['casos/custodio-01/Cafeteria/**','.github/workflows/cafeteria.yml']
+permissions:
+  contents: write
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar OpenModelica y bibliotecas
+        run: |
+          curl -fsSL https://build.openmodelica.org/apt/openmodelica.asc | sudo gpg --dearmor -o /usr/share/keyrings/openmodelica-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/openmodelica-keyring.gpg] https://build.openmodelica.org/apt noble stable" | sudo tee /etc/apt/sources.list.d/openmodelica.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends omc omedit omplot xvfb xdotool imagemagick openbox fonts-dejavu > /tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }
+          git clone -q --depth 1 --branch v4.0.0 https://github.com/modelica/ModelicaStandardLibrary.git /tmp/libs/msl 2>/dev/null
+          git clone -q --depth 1 --branch v2.1.2 https://github.com/modelica-3rdparty/SystemDynamics.git /tmp/libs/sd 2>/dev/null
+      - name: Correr la prueba
+        env: {OPENMODELICALIBRARY: '/tmp/libs/msl:/tmp/libs/sd'}
+        run: |
+          cp -r casos/custodio-01/Cafeteria /tmp/Cafeteria; cd /tmp/Cafeteria
+          omc correr.mos > salida.txt 2>&1 || true
+          tail -c 60000 salida.txt; mkdir -p "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"
+          cp -f salida.txt medidas.txt resultados.txt "$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida/" || true
+      - name: Captura de OMEdit
+        if: always()
+        env: {OPENMODELICALIBRARY: '/tmp/libs/msl:/tmp/libs/sd'}
+        run: |
+          D="$GITHUB_WORKSPACE/casos/custodio-01/Cafeteria/corrida"; export QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 QTWEBENGINE_DISABLE_SANDBOX=1
+          Xvfb :9 -screen 0 1900x1200x24 & export DISPLAY=:9; sleep 2; openbox & sleep 1
+          OMEdit /tmp/Cafeteria/package.mo > /tmp/omedit.log 2>&1 & sleep 60
+          import -window root "$D/omedit1.png"; tail -20 /tmp/omedit.log
+      - name: Guardar en la rama
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add casos/custodio-01/Cafeteria/corrida; git commit -qm "Corrida de Cafeteria sobre ${GITHUB_SHA::7}" || exit 0
+          git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"

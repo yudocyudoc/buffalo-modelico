@@ -1,0 +1,24 @@
+// Toda la prueba, solo con OpenModelica: omc correr.mos
+loadModel(Modelica,{"4.0.0"}); loadModel(SystemDynamics,{"2.1.2"}); loadFile("package.mo"); getErrorString();
+checkModel(Cafeteria.Historia); getErrorString();
+r:=simulate(Cafeteria.Medir,stopTime=182,numberOfIntervals=182); r.messages; getErrorString();
+m:=readFile("medidas.txt");
+N:=184; f:="Cafeteria.Historia_res.mat";
+t:="";
+// nombre, lo que cambia, primer y último día que se compara
+caso:={"2024, julio a diciembre: se pide según lo que hay al cerrar","2024: se pide según lo que había al abrir","2024: se pide cada 3 días","2024: la leche se pierde de a poco"};
+pone:={"","leche.encargado.regla=2\navena.encargado.regla=2\ncafe.encargado.regla=2\nvasos.encargado.regla=2\nleche.encargado.llega=0\n","leche.encargado.regla=3\n","leche.vida.perdida=2\nleche.vida.merma=0.2\n"};
+for i in 1:size(caso,1) loop
+  writeFile("caso.txt",m+pone[i]);
+  r:=simulate(Cafeteria.Historia,stopTime=396,numberOfIntervals=1584,tolerance=1e-8,simflags="-overrideFile=caso.txt");
+  if i==1 then print(r.messages); end if;
+  t:=t+"\n## "+caso[i]+"\n\n";
+  t:=t+"leche: coincide "+String(val(iguales[1],396))+" de "+String(val(noches[1],396))+" noches; en cero, registros "+String(val(reg[1],396))+", modelo "+String(val(mod[1],396))+"\n";
+  t:=t+"avena: coincide "+String(val(iguales[2],396))+" de "+String(val(noches[2],396))+"\n";
+  t:=t+"leche comprada, L por día: registros "+String(val(reg[5],396)/N)+", modelo "+String(val(mod[5],396)/N)+"\n";
+  t:=t+"leche perdida, L por día: registros "+String(val(reg[6],396)/N)+", modelo "+String(val(mod[6],396)/N)+"\n";
+  t:=t+"pedidos de café: registros "+String(val(reg[7],396))+", modelo "+String(val(mod[7],396))+"; se aparta "+String(val(aparta[1],396)/val(noches[3],396))+" kg por noche\n";
+  t:=t+"venta, MXN por día: registros "+String(val(reg[4],396)/N)+", modelo "+String(val(mod[4],396)/N)+"\n";
+  t:=t+"venta diaria, se aparta: modelo "+String(100*val(aparta[2],396)/val(reg[4],396))+" %, gasto siempre igual "+String(100*val(aparta[3],396)/val(reg[4],396))+" %\n";
+end for;
+writeFile("resultados.txt",t); print(m); print(t); getErrorString();
