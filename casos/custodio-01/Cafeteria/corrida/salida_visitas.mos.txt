@@ -10,22 +10,22 @@ record SimulationResult
     messages = "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.00999799,
-    timeBackend = 0.002992596,
-    timeSimCode = 0.0020705240000000002,
-    timeTemplates = 0.010556869,
-    timeCompile = 10.234679173,
-    timeSimulation = 0.142313314,
-    timeTotal = 10.402706044
+    timeFrontend = 0.015604195000000001,
+    timeBackend = 0.0040528890000000005,
+    timeSimCode = 0.0032652410000000003,
+    timeTemplates = 0.016800914,
+    timeCompile = 6.240172735,
+    timeSimulation = 0.222836423,
+    timeTotal = 6.502841892
 end SimulationResult;
 "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 "
-0.00999799
-10.234679173
-0.142313314
+0.015604195000000001
+6.240172735
+0.222836423
 "[/tmp/Cafeteria/package.mo:748:5-752:12:writable] Warning: Pure function 'Cafeteria.Visitas.pon' contains a call to impure function 'Modelica.Utilities.Streams.print'.
-[/tmp/Cafeteria/package.mo:754:5-866:19:writable] Warning: Pure function 'Cafeteria.Visitas.investigar' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
+[/tmp/Cafeteria/package.mo:754:5-879:19:writable] Warning: Pure function 'Cafeteria.Visitas.investigar' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
 "
 record SimulationResult
     resultFile = "/tmp/Cafeteria/Cafeteria.Visitas.Semanas_res.mat",
@@ -34,13 +34,13 @@ record SimulationResult
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.005847017,
-    timeBackend = 0.003509476,
-    timeSimCode = 0.0024547220000000003,
-    timeTemplates = 0.003415683,
-    timeCompile = 0.48642437799999994,
-    timeSimulation = 0.008555358,
-    timeTotal = 0.510287642
+    timeFrontend = 0.007758,
+    timeBackend = 0.004653139000000001,
+    timeSimCode = 0.0044059680000000006,
+    timeTemplates = 0.007383667000000001,
+    timeCompile = 0.875148027,
+    timeSimulation = 0.012643984,
+    timeTotal = 0.912080508
 end SimulationResult;
 "LOG_STDOUT        | info    | ... loading \"semanas\" from \"semanas.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
@@ -92,7 +92,13 @@ Racha más larga por debajo de lo esperado antes: 5 semanas. Desde el 28 de octu
   - 10 a 13 h: enero contra enero -20.0 (±11.0) %; tendencia de enero a octubre -20.2 (±20.1) % por año; enero de 2025 contra noviembre +1.0 (±13.7) %
   - 13 a 16 h: enero contra enero -3.6 (±18.7) %; tendencia de enero a octubre +17.1 (±18.6) % por año; enero de 2025 contra noviembre -2.3 (±24.0) %
   - 16 a 20 h: enero contra enero -24.4 (±6.8) %; tendencia de enero a octubre -9.0 (±18.4) % por año; enero de 2025 contra noviembre -7.6 (±10.3) %
+  - la tarde contra la mañana, enero contra enero: -23.9 (±10.4) %
 - Ese mismo día sin leche: +5.2 (±4.8) % de entradas.
+- ¿La leche pega distinto según la hora? Antes del 28 de octubre:
+  - 7 a 10 h: 47.6 % de las piezas lleva leche; folios por cada 100 que entran, 58.8 con leche y 39.2 sin leche
+  - 10 a 13 h: 49.3 % de las piezas lleva leche; folios por cada 100 que entran, 61.9 con leche y 40.8 sin leche
+  - 13 a 16 h: 48.4 % de las piezas lleva leche; folios por cada 100 que entran, 63.1 con leche y 41.1 sin leche
+  - 16 a 20 h: 50.3 % de las piezas lleva leche; folios por cada 100 que entran, 57.1 con leche y 37.3 sin leche
 - Operación de las cuatro semanas anteriores (fila por cada 100 que entran, mesas llenas, días sin leche):
   - fila: una desviación más, +2.2 (±3.1) % de entradas; en noviembre estaba a 0.1 desviaciones, explicaría 0.2 %
   - mesas llenas: una desviación más, -0.1 (±3.0) % de entradas; en noviembre estaba a -0.7 desviaciones, explicaría 0.1 %

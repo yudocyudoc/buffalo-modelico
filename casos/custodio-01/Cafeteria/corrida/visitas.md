@@ -43,7 +43,13 @@ Racha más larga por debajo de lo esperado antes: 5 semanas. Desde el 28 de octu
   - 10 a 13 h: enero contra enero -20.0 (±11.0) %; tendencia de enero a octubre -20.2 (±20.1) % por año; enero de 2025 contra noviembre +1.0 (±13.7) %
   - 13 a 16 h: enero contra enero -3.6 (±18.7) %; tendencia de enero a octubre +17.1 (±18.6) % por año; enero de 2025 contra noviembre -2.3 (±24.0) %
   - 16 a 20 h: enero contra enero -24.4 (±6.8) %; tendencia de enero a octubre -9.0 (±18.4) % por año; enero de 2025 contra noviembre -7.6 (±10.3) %
+  - la tarde contra la mañana, enero contra enero: -23.9 (±10.4) %
 - Ese mismo día sin leche: +5.2 (±4.8) % de entradas.
+- ¿La leche pega distinto según la hora? Antes del 28 de octubre:
+  - 7 a 10 h: 47.6 % de las piezas lleva leche; folios por cada 100 que entran, 58.8 con leche y 39.2 sin leche
+  - 10 a 13 h: 49.3 % de las piezas lleva leche; folios por cada 100 que entran, 61.9 con leche y 40.8 sin leche
+  - 13 a 16 h: 48.4 % de las piezas lleva leche; folios por cada 100 que entran, 63.1 con leche y 41.1 sin leche
+  - 16 a 20 h: 50.3 % de las piezas lleva leche; folios por cada 100 que entran, 57.1 con leche y 37.3 sin leche
 - Operación de las cuatro semanas anteriores (fila por cada 100 que entran, mesas llenas, días sin leche):
   - fila: una desviación más, +2.2 (±3.1) % de entradas; en noviembre estaba a 0.1 desviaciones, explicaría 0.2 %
   - mesas llenas: una desviación más, -0.1 (±3.0) % de entradas; en noviembre estaba a -0.7 desviaciones, explicaría 0.1 %
