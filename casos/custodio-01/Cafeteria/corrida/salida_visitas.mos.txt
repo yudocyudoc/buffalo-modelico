@@ -10,22 +10,22 @@ record SimulationResult
     messages = "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.014689553000000001,
-    timeBackend = 0.0037110550000000004,
-    timeSimCode = 0.002990841,
-    timeTemplates = 0.015797038,
-    timeCompile = 4.703789559,
-    timeSimulation = 0.225208505,
-    timeTotal = 4.966284743
+    timeFrontend = 0.00999799,
+    timeBackend = 0.002992596,
+    timeSimCode = 0.0020705240000000002,
+    timeTemplates = 0.010556869,
+    timeCompile = 10.234679173,
+    timeSimulation = 0.142313314,
+    timeTotal = 10.402706044
 end SimulationResult;
 "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 "
-0.014689553000000001
-4.703789559
-0.225208505
+0.00999799
+10.234679173
+0.142313314
 "[/tmp/Cafeteria/package.mo:748:5-752:12:writable] Warning: Pure function 'Cafeteria.Visitas.pon' contains a call to impure function 'Modelica.Utilities.Streams.print'.
-[/tmp/Cafeteria/package.mo:754:5-846:19:writable] Warning: Pure function 'Cafeteria.Visitas.investigar' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
+[/tmp/Cafeteria/package.mo:754:5-866:19:writable] Warning: Pure function 'Cafeteria.Visitas.investigar' contains a call to impure function 'Modelica.Utilities.Files.removeFile'.
 "
 record SimulationResult
     resultFile = "/tmp/Cafeteria/Cafeteria.Visitas.Semanas_res.mat",
@@ -34,13 +34,13 @@ record SimulationResult
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
 LOG_SUCCESS       | info    | The simulation finished successfully.
 ",
-    timeFrontend = 0.007989189,
-    timeBackend = 0.004701453,
-    timeSimCode = 0.0044111820000000005,
-    timeTemplates = 0.006361943,
-    timeCompile = 0.8572883570000001,
-    timeSimulation = 0.012576229000000001,
-    timeTotal = 0.893417427
+    timeFrontend = 0.005847017,
+    timeBackend = 0.003509476,
+    timeSimCode = 0.0024547220000000003,
+    timeTemplates = 0.003415683,
+    timeCompile = 0.48642437799999994,
+    timeSimulation = 0.008555358,
+    timeTotal = 0.510287642
 end SimulationResult;
 "LOG_STDOUT        | info    | ... loading \"semanas\" from \"semanas.txt\"
 LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
@@ -76,7 +76,8 @@ Escalón: empieza el día 292 (0 es el 1 de enero de 2024; 301, el 28 de octubre
 | Desgaste constante desde enero, con memoria de 120 días | 8.3 (cambio -20.5 (±6.7) %) |
 | Desgaste constante desde enero, con memoria de 240 días | 9.7 (cambio -24.0 (±7.2) %) |
 
-De enero a octubre, antes de la caída, la tendencia es -13.3 (±10.3) % por año.
+De enero a octubre, sin contar lo que sigue, la tendencia es -13.3 (±10.3) % por año.
+Las dos juntas en los 13 meses: baja pareja -12.0 (±10.6) % por año y, además, escalón el 28 de octubre -6.7 (±9.4) %. Explican 11.0 %.
 
 ## ¿Puede ser una racha?
 
@@ -87,10 +88,22 @@ Racha más larga por debajo de lo esperado antes: 5 semanas. Desde el 28 de octu
 
 - Temperatura: por lo visto de enero a octubre, la de noviembre cambiaría las entradas -0.5 %.
 - Temporada: 7 a 30 de enero de 2025 contra 7 a 30 de enero de 2024, -14.8 (±5.0) %.
+  - 7 a 10 h: enero contra enero -0.8 (±9.0) %; tendencia de enero a octubre -6.4 (±19.9) % por año; enero de 2025 contra noviembre +29.6 (±24.5) %
+  - 10 a 13 h: enero contra enero -20.0 (±11.0) %; tendencia de enero a octubre -20.2 (±20.1) % por año; enero de 2025 contra noviembre +1.0 (±13.7) %
+  - 13 a 16 h: enero contra enero -3.6 (±18.7) %; tendencia de enero a octubre +17.1 (±18.6) % por año; enero de 2025 contra noviembre -2.3 (±24.0) %
+  - 16 a 20 h: enero contra enero -24.4 (±6.8) %; tendencia de enero a octubre -9.0 (±18.4) % por año; enero de 2025 contra noviembre -7.6 (±10.3) %
 - Ese mismo día sin leche: +5.2 (±4.8) % de entradas.
 - Operación de las cuatro semanas anteriores (fila por cada 100 que entran, mesas llenas, días sin leche):
   - fila: una desviación más, +2.2 (±3.1) % de entradas; en noviembre estaba a 0.1 desviaciones, explicaría 0.2 %
   - mesas llenas: una desviación más, -0.1 (±3.0) % de entradas; en noviembre estaba a -0.7 desviaciones, explicaría 0.1 %
   - días sin leche: una desviación más, -1.7 (±2.4) % de entradas; en noviembre estaba a 0.0 desviaciones, explicaría -0.0 %
 - Calle, 1 a 28 de enero de 2025, lunes a sábado: los peatones varían 2.7 % de un día a otro y las entradas 14.2 %; correlación -0.11 en 24 días. Antes de enero no hay conteo.
+
+## ¿Qué haría falta ver?
+
+Si la falta de leche hubiera ido gastando la clientela, con leche debería regresar. Días con leche para que el regreso supere el error de comparar cuatro semanas con otras cuatro:
+
+- Memoria de 60 días: del 5 al 30 de enero habría regresado 4.1 %, y el error es 7.1 %. Se vería hacia el día 37.
+- Memoria de 120 días: del 5 al 30 de enero habría regresado 2.2 %, y el error es 7.1 %. Se vería hacia el día 59.
+- Memoria de 240 días: del 5 al 30 de enero habría regresado 1.1 %, y el error es 7.1 %. Se vería hacia el día 106.
 "
