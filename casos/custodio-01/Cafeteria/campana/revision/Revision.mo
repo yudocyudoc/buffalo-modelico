@@ -68,11 +68,12 @@ package Revision "Comprobaciones sobre Operativa.mo, sin modificarlo"
   model Arranque "4. ¿Aguanta el resultado si el café inicial cambia unos gramos?"
     Caso b[9](each incremento=0,each migra=0,each agrega=0,each nuevoPaquete=0,each pauta=0,cafe0={3.3+0.1*(i-1) for i in 1:9});
     Caso a[9](cafe0={3.3+0.1*(i-1) for i in 1:9});
+    Caso t[9](each incremento=0.25,each migra=1,each agrega=0.5,each nuevoPaquete=0.3,cafe0={3.3+0.1*(i-1) for i in 1:9});
   algorithm
     when terminal() then
-      di("\n## El caso II con otro café inicial (el conteo fue 3.7 kg)\n\n| Café inicial, kg | Contribución contra A0 | Días con falta: A0 | con campaña |\n| --- | --- | --- | --- |","revision.md");
+      di("\n## Los casos II y III con otro café inicial (el conteo fue 3.7 kg)\n\n| Café inicial, kg | II contra A0 | III contra A0 | Días con falta de café: A0 | II | III |\n| --- | --- | --- | --- | --- | --- |","revision.md");
       for i in 1:9 loop
-        di("| "+n1(a[i].cafe0)+" | "+n0(a[i].J-b[i].J)+" | "+n0(b[i].dias)+" | "+n0(a[i].dias)+" |","revision.md");
+        di("| "+n1(a[i].cafe0)+" | "+n0(a[i].J-b[i].J)+" | "+n0(t[i].J-b[i].J)+" | "+n0(b[i].dias)+" | "+n0(a[i].dias)+" | "+n0(t[i].dias)+" |","revision.md");
       end for;
     end when;
   end Arranque;
@@ -82,7 +83,7 @@ package Revision "Comprobaciones sobre Operativa.mo, sin modificarlo"
     Modelica.Blocks.Sources.CombiTimeTable registro(tableOnFile=true,tableName="registro",fileName="registro.txt",columns=2:7,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint) "café, leche y avena contados; recibidos";
     Modelica.Blocks.Sources.CombiTimeTable ventas(tableOnFile=true,tableName="ventas",fileName="ventas.txt",columns=2:3,smoothness=Modelica.Blocks.Types.Smoothness.ConstantSegments,extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint) "panes y bebidas vendidas";
     Real bebidas(start=0,fixed=true); Real panes(start=0,fixed=true); Real llenas(start=0,fixed=true);
-    Real mermaAyer(start=0,fixed=true); Real comprasAyer(start=0,fixed=true); Real ventaAyer(start=0,fixed=true); Real bebidasAyer(start=0,fixed=true); Real faltaAyer(start=0,fixed=true);
+    Real mermaAyer(start=0,fixed=true); Real comprasAyer(start=0,fixed=true); Real ventaAyer(start=0,fixed=true); Real bebidasAyer(start=0,fixed=true);
     Real error(start=0,fixed=true); Real errorLeche(start=0,fixed=true); Real pedReal(start=0,fixed=true); Real pedModelo(start=0,fixed=true); Real mismo(start=0,fixed=true); Real bajoReal(start=0,fixed=true); Real bajoModelo(start=0,fixed=true); Real bajoMismo(start=0,fixed=true); Real conteos(start=0,fixed=true);
   algorithm
     when initial() then
