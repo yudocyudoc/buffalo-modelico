@@ -56,19 +56,51 @@ A0: ingreso 205470, contribución 174056, otros alimentos 32525
 | 29 | 24319 | 37531 | 8 | 498.6 |
 | 30 | 25320 | 38613 | 8 | 513.9 |
 
-## El caso II con otro café inicial (el conteo fue 3.7 kg)
+## Los casos II y III con otro café inicial (el conteo fue 3.7 kg)
 
-| Café inicial, kg | Contribución contra A0 | Días con falta: A0 | con campaña |
-| --- | --- | --- | --- |
-| 3.3 | -8828 | 5 | 8 |
-| 3.4 | -8750 | 5 | 8 |
-| 3.5 | 10803 | 6 | 7 |
-| 3.6 | -393 | 4 | 7 |
-| 3.7 | -447 | 4 | 7 |
-| 3.8 | -377 | 4 | 7 |
-| 3.9 | -557 | 4 | 7 |
-| 4.0 | -150 | 4 | 7 |
-| 4.1 | -69 | 4 | 7 |
+| Café inicial, kg | II contra A0 | III contra A0 | Días con falta de café: A0 | II | III |
+| --- | --- | --- | --- | --- | --- |
+| 3.3 | -8828 | 10151 | 5 | 8 | 10 |
+| 3.4 | -8750 | 11903 | 5 | 8 | 9 |
+| 3.5 | 10803 | 19704 | 6 | 7 | 9 |
+| 3.6 | -393 | 8193 | 4 | 7 | 9 |
+| 3.7 | -447 | 8679 | 4 | 7 | 9 |
+| 3.8 | -377 | 8756 | 4 | 7 | 9 |
+| 3.9 | -557 | 8818 | 4 | 7 | 10 |
+| 4.0 | -150 | 9172 | 4 | 7 | 10 |
+| 4.1 | -69 | 9338 | 4 | 7 | 10 |
+
+## La regla de pedidos contra los conteos de enero (10 al 30)
+
+Entra la gente real; los pedidos los decide el modelo.
+
+| Día | Café al cerrar: contado, kg | modelo | Café recibido: registro | modelo | Bebidas: vendidas | modelo |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | 4.0 | 3.7 | 0.0 | 0.0 | 103 | 98 |
+| 11 | 1.5 | 1.1 | 0.0 | 0.0 | 119 | 126 |
+| 12 | 0.8 | 0.1 | 0.0 | 0.0 | 35 | 35 |
+| 13 | 5.4 | 5.0 | 6.2 | 6.7 | 85 | 80 |
+| 14 | 3.6 | 3.0 | 0.0 | 0.0 | 90 | 90 |
+| 15 | 1.7 | 0.7 | 0.0 | 0.0 | 96 | 104 |
+| 16 | 0.0 | 3.2 | 0.0 | 4.8 | 88 | 107 |
+| 17 | 3.6 | 0.5 | 6.1 | 0.0 | 130 | 131 |
+| 18 | 1.4 | 2.4 | 0.0 | 4.6 | 109 | 123 |
+| 19 | 0.3 | 1.2 | 0.0 | 0.0 | 56 | 50 |
+| 20 | 4.3 | 4.0 | 6.4 | 5.4 | 121 | 118 |
+| 21 | 2.5 | 1.8 | 0.0 | 0.0 | 99 | 100 |
+| 22 | 0.1 | -0.0 | 0.0 | 0.0 | 120 | 84 |
+| 23 | 3.1 | 3.2 | 5.4 | 6.0 | 121 | 131 |
+| 24 | 0.4 | 0.5 | 0.0 | 0.0 | 136 | 130 |
+| 25 | 2.8 | 2.5 | 4.7 | 4.6 | 115 | 124 |
+| 26 | 1.4 | 0.9 | 0.0 | 0.0 | 67 | 67 |
+| 27 | 3.9 | 3.9 | 4.9 | 5.3 | 121 | 108 |
+| 28 | 1.5 | 1.4 | 0.0 | 0.0 | 122 | 118 |
+| 29 | 0.0 | 0.0 | 0.0 | 0.0 | 69 | 66 |
+| 30 | 3.7 | 4.0 | 6.3 | 6.4 | 125 | 116 |
+
+Café: 0.68 kg de diferencia media por noche. Llegadas de café: 7 en registros, 8 en el modelo, 6 el mismo día. Noches con menos de 0.35 kg: 4 contadas, 3 en el modelo, 2 la misma noche. Leche: 5.9 L de diferencia media.
+
+Bebidas en 21 días: 2127 vendidas, 2108 en el modelo. Pan: 223 y 216. Medias horas con más de 15 personas en estos 21 días reales: 11.
 
 ## Salidas contadas en `observacion`, 1 al 28 de enero
 
